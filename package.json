@@ -1,0 +1,13 @@
+{
+  "name": "name-match",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tinder for baby names: two people swipe, matches show up when you both like a name.",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^7.0.0"
+  }
+}

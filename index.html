@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Name Match">
+<meta name="theme-color" content="#ffd23f">
+<title>Name Match</title>
+<meta name="description" content="A two-player baby name swiping app, like Tinder for baby names. Each parent swipes right or left on hundreds of girl, boy and gender-neutral names, and names both people like show up as matches. Bright yellow cards with big serif names, a match celebration, undo, custom name suggestions and a last-name preview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#17140f);--ink:light-dark(#1d1a14,#f5efe2);--card:light-dark(#fffaf0,#2a241b);--soft:light-dark(#1d1a1414,#f5efe214);--mute:light-dark(#5b5241,#b9ae98);--hot:#ff4f5a;--line:light-dark(#1d1a14,#f5efe2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.serif{font-family:"Young Serif",Georgia,serif}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+#app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:0 16px}
+#top{display:flex;align-items:center;gap:10px;padding:12px 0 6px}
+#top h1{margin:0;font:400 26px/1.05 "Young Serif",Georgia,serif;flex:1}
+.pill{border:2px solid var(--line);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:600;font-size:15px}
+.icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line)}
+</style>
+<header id="top">
+  <h1>Name Match</h1>
+  <button class="pill" id="whoBtn" hidden></button>
+  <button class="icon" id="setBtn" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+</header>
+
+<style>
+#status{font-size:14px;color:var(--mute);min-height:22px;text-align:center}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+#stage{flex:1;position:relative;margin:6px 0 10px;min-height:260px}
+.card{position:absolute;inset:0;background:var(--card);border:3px solid var(--line);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-shadow:0 6px 0 var(--line);touch-action:none;user-select:none;will-change:transform}
+.card.back{transform:scale(.94) translateY(14px);box-shadow:none;opacity:.7}
+.card .nm{font:400 clamp(48px,15vw,84px)/1.02 "Young Serif",Georgia,serif;overflow-wrap:anywhere}
+.card .full{margin-top:14px;font-size:18px;color:var(--mute)}
+.chip{display:inline-block;margin-top:16px;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--soft)}
+.chip.g{background:#ff4f5a26}.chip.b{background:#3b82f626}.chip.n{background:#f5a6232e}
+.new{position:absolute;top:18px;left:18px;font-size:13px;font-weight:700;color:var(--hot)}
+.stamp{position:absolute;top:26px;font:700 26px/1 Outfit,sans-serif;padding:6px 14px;border:4px solid;border-radius:12px;opacity:0}
+.stamp.yes{right:22px;color:var(--hot);transform:rotate(12deg)}
+.stamp.no{left:22px;color:var(--ink);transform:rotate(-12deg)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+.empty h2{font:400 34px/1.05 "Young Serif",Georgia,serif;margin:0 0 8px}
+#acts{display:flex;justify-content:center;align-items:center;gap:22px;padding-bottom:8px}
+.big{width:72px;height:72px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;box-shadow:0 4px 0 var(--line)}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.big.yes{background:var(--hot);color:#fff}
+.small{width:50px;height:50px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.small:disabled{opacity:.3}
+#prog{font-size:14px;color:var(--mute);text-align:center;padding-bottom:6px}
+</style>
+<main id="swipeView">
+  <div id="status">Connecting…</div>
+  <div id="stage"></div>
+  <div id="acts">
+    <button class="small" id="undo" aria-label="Undo last swipe" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="big" id="no" aria-label="Nope"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="big yes" id="yes" aria-label="Like"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.5 3 4.5 6.8 4.5c2.2 0 3.6 1.2 5.2 3 1.6-1.8 3-3 5.2-3 3.8 0 5.9 4 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></button>
+    <button class="small" id="addQuick" aria-label="Suggest a name"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <div id="prog"></div>
+</main>
+
+<style>
+#matchView{flex:1;overflow-y:auto;padding:6px 0 16px}
+#matchView h2{font:400 34px/1.05 "Young Serif",Georgia,serif;margin:8px 0 4px}
+.sub{color:var(--mute);margin:0 0 14px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 10px 10px 16px;margin-bottom:8px}
+.row .rn{font:400 24px/1.1 "Young Serif",Georgia,serif;flex:1}
+.row .chip{margin:0}
+.rm{min-width:44px;height:44px;border-radius:12px;font-size:14px;font-weight:600;color:var(--mute)}
+.rm.sure{color:#fff;background:var(--hot);padding:0 10px}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{background:var(--soft);border-radius:999px;padding:4px 12px;font-size:15px}
+</style>
+<section id="matchView" hidden>
+  <h2 id="mTitle">Matches</h2>
+  <p class="sub" id="mSub"></p>
+  <div id="mList"></div>
+  <details><summary id="likeSum">Names you liked</summary><div class="tags" id="likeTags"></div></details>
+</section>
+
+<style>
+nav{display:flex;gap:8px;padding:6px 0}
+nav button{flex:1;min-height:48px;border-radius:14px;font-weight:700;border:2px solid var(--line)}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.badge{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--hot);color:#fff;font-size:13px;line-height:22px}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:2px 0 10px}
+</style>
+<nav>
+  <button id="tabSwipe" aria-current="true">Swipe</button>
+  <button id="tabMatch">Matches<span class="badge" id="mBadge" hidden></span></button>
+</nav>
+<footer>Last updated Dec 15, 2026 · v1.0</footer>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.panel{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;border-radius:24px 24px 0 0;border:3px solid var(--line);border-bottom:0;padding:20px 18px 28px}
+.panel h2{font:400 30px/1.05 "Young Serif",Georgia,serif;margin:0 0 14px}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+input,select{width:100%;font:16px Outfit,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:48px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:46px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.go{width:100%;min-height:52px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;margin-top:18px}
+.ghost{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);font-weight:600;margin-top:10px}
+.chk{display:flex;gap:12px;align-items:center;margin-top:16px;font-weight:600}
+.chk input{width:24px;height:24px;min-height:0}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.whoPick{display:grid;gap:12px;margin-top:10px}
+.whoPick button{min-height:72px;border-radius:20px;border:3px solid var(--line);background:var(--card);font:400 30px "Young Serif",Georgia,serif;box-shadow:0 4px 0 var(--line)}
+</style>
+<div class="sheet" id="whoSheet" hidden><div class="panel">
+  <h2>Who's swiping?</h2>
+  <p class="hint">Each of you picks your own name on your own phone. Names you both like become matches.</p>
+  <div class="whoPick"><button id="pickA"></button><button id="pickB"></button></div>
+</div></div>
+
+<div class="sheet" id="setSheet" hidden><div class="panel">
+  <h2>Settings</h2>
+  <label>Show me</label>
+  <div class="seg" id="gSeg"><button data-g="girl">Girl</button><button data-g="boy">Boy</button><button data-g="all">Both</button></div>
+  <p class="hint">Gender-neutral names show up in every option.</p>
+  <label class="chk"><input type="checkbox" id="theirsFirst"> Show names my partner liked first</label>
+  <p class="hint">Faster matching, but you'll know which ones they liked.</p>
+  <label for="last">Last name (for the preview)</label>
+  <input id="last" autocomplete="off" placeholder="Optional">
+  <div class="two">
+    <div><label for="nA">Player 1</label><input id="nA" autocomplete="off"></div>
+    <div><label for="nB">Player 2</label><input id="nB" autocomplete="off"></div>
+  </div>
+  <button class="go" id="saveSet">Save</button>
+  <button class="ghost" id="switchWho">Switch who's swiping</button>
+</div></div>
+
+<div class="sheet" id="addSheet" hidden><div class="panel">
+  <h2>Suggest a name</h2>
+  <p class="hint">It goes to the front of both decks. You'll count as liking it.</p>
+  <label for="addName">Name</label>
+  <input id="addName" autocomplete="off" maxlength="30">
+  <label>It's a</label>
+  <div class="seg" id="addSeg"><button data-g="g" aria-pressed="true">Girl</button><button data-g="b">Boy</button><button data-g="n">Either</button></div>
+  <p class="hint" id="addMsg"></p>
+  <button class="go" id="addGo">Add to the deck</button>
+  <button class="ghost" id="addCancel">Cancel</button>
+</div></div>
+
+<style>
+#matchPop{position:fixed;inset:0;z-index:20;background:var(--hot);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;animation:pop .35s ease-out}
+#matchPop .k{font:700 18px Outfit,sans-serif;letter-spacing:.02em}
+#matchPop .nm{font:400 clamp(56px,18vw,96px)/1 "Young Serif",Georgia,serif;margin:10px 0}
+#matchPop button{margin-top:28px;min-height:52px;padding:0 28px;border-radius:999px;background:#fff;color:#1d1a14;font-weight:700}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+</style>
+<div id="matchPop" hidden role="dialog" aria-live="assertive">
+  <div class="k">It's a match</div>
+  <div class="nm" id="popName"></div>
+  <div id="popSub"></div>
+  <button id="popGo">Keep swiping</button>
+</div>
+
+<script>
+{
+const GIRLS=`Olivia Emma Charlotte Amelia Sophia Mia Isabella Ava Evelyn Luna Harper Sofia Camila Eleanor Elizabeth Violet Scarlett Emily Hazel Lily Gianna Aurora Penelope Aria Nora Chloe Ellie Mila Layla Abigail Ella Isla Eliana Nova Madison Zoe Ivy Grace Lucy Willow Emilia Naomi Victoria Stella Elena Hannah Valentina Maya Delilah Leah Lillian Paisley Genesis Madelyn Sadie Sophie Leilani Addison Natalie Josephine Alice Ruby Claire Kinsley Everly Adeline Kennedy Maeve Audrey Autumn Athena Eden Iris Aubrey Isabel Clara Jade Vivian Gabriella Daisy Lucia Margaret Piper Cora Esme Rose Juniper Thea Freya Ophelia Lydia Adaline Arabella Anna Beatrice Celeste Daphne Elise Fiona Georgia Harlow Imogen Jane Juliet Keira Lena Mabel Matilda Nadia Olive Phoebe Poppy Rosalie Sienna Talia Vera Winona Wilhelmina Yara Zara Alma Annie Aurelia Blair Bonnie Camille Cecilia Colette Della Dorothy Edith Eloise Elsie Etta Evangeline Faye Flora Frances Genevieve Greta Gwen Helen Hattie Ingrid June Junie Lila Louisa Lottie Lucille Mae Marigold Maren Margot Mira Millie Nell Nina Noelle Opal Pearl Penny Ramona Rhea Rosemary Ruth Sabrina Selah Sloane Sylvie Tessa Vivienne Zelda Ada Agnes Amara Anya Ariana Astrid Aveline Bianca Brooke Callie Carmen Catherine Dahlia Delaney Elodie Esther Estelle Fern Gemma Gracie Hadley Hope Ines Isadora Jolene Josie Kaia Kira Laurel Leona Lorelei Lyra Magnolia Mariana Maria Meredith Molly Nola Odette Paloma Paige Priya Romy Sarah Saoirse Serena Sonia Tallulah Valerie Zuri Aisha Leila Noor Mei Sana Amaya Kalani Nyla Inara Alexandra Allison Alina Amelie Angela Antonia Arya Ayla Bea Bridget Caroline Cassidy Charlie-Rose Coral Diana Dina Eliza Ellen Emmeline Evie Gloria Harriet Heidi Ivy-Rose Joanna Julia Kate Katherine Laila Lara Laura Lilah Lola Lucinda Mabelle Madeline Marina Martha Maxine Melody Michelle Miriam Nancy Natalia Nicole Polly Rachel Rebecca Rowena Sabine Simone Susanna Sybil Tabitha Teresa Una Viola Wynter Ximena Yasmin Zoya`;
+const BOYS=`Liam Noah Oliver James Elijah William Henry Lucas Benjamin Theodore Mateo Levi Sebastian Daniel Jack Michael Alexander Owen Asher Samuel Ethan Leo Jackson Hudson Luca Maverick Ezra Wyatt Grayson Isaac Julian Thomas David Elias Miles Ezekiel Jacob Waylon Jaxon Joseph John Carter Gabriel Silas Cooper Luke Lincoln Anthony Isaiah Charles Josiah Beau Theo Caleb Nathan Adam Andrew Aaron Atlas August Axel Barrett Bennett Brooks Callum Calvin Cash Christopher Colton Connor Dean Declan Desmond Dominic Easton Edward Eli Emmett Enzo Everett Felix Finn Fletcher Ford Francis George Graham Grant Gus Harrison Hayes Hugo Ian Jasper Jude Knox Lachlan Landon Leon Louis Malcolm Marcus Mason Matthew Max Milo Nash Nolan Oscar Otis Patrick Peter Philip Ronan Roman Ryan Simon Soren Spencer Tate Tobias Tucker Victor Vincent Walter Wesley Xavier Zachary Zane Abel Alden Ambrose Amos Archer Arlo Arthur Bear Bodhi Brady Brody Cal Chase Clark Clyde Cohen Conrad Crew Dashiell Dexter Elliott Ernest Flynn Frank Gideon Hank Harvey Hendrix Holden Horace Ira Jonah Jonas Joel Lewis Lionel Lyle Magnus Marshall Moses Murphy Nico Odin Orion Otto Pierce Ralph Ray Reid Rhys Ruben Rufus Russell Shepherd Stellan Sullivan Teddy Thatcher Wells Wilder Winston Wolfgang Zeke Ali Amir Arjun Dev Diego Hiro Idris Javier Kenji Omar Rafael Santiago Tariq Yusuf Kofi Malik Andre Cyrus Darius Elio Fox Huck Jett Koa Lars Mack Wade Bruce Coen Duke Emil Kieran Leif Porter Quentin Royce Sterling Tom Albert Alfie Angus Anders Augustine Benji Bram Brendan Bryce Caspar Cedric Cole Cormac Dalton Damian Davis Edwin Ellison Emory Ezio Fabian Ferris Forrest Gavin Gordon Griffin Hamish Harold Heath Henrik Jensen Jasper-Lee Jordan-Lee Julius Keaton Kingston Lawson Lorenzo Lucian Luther Marco Mario Martin Micah Mitchell Nathaniel Neil Nelson Niall Noel-James Oren Orson Pablo Paul Percy Quincy Raphael Raymond Rocco Rhett Ronin Salvador Samson Seth Solomon Stanley Stefan Thaddeus Tristan Troy Upton Vaughn Wallace Warren Wilbur Xander Yosef Zion`;
+const NEUTRAL=`Avery Riley Quinn Sage Stevie Marlowe Rowan Emerson Hollis Lennon Oakley Remy Jamie Emery Parker Reese River Phoenix Finley Hayden Jordan Kendall Morgan Peyton Reagan Sawyer Rory Blake Charlie Dakota Drew Ellis Frankie Indigo Jules Lane Lou Monroe Noel Ocean Ari Arden Bellamy Briar Cameron Campbell Dallas Ember Gray Hunter Jesse Justice Kit Lake Linden Marley Milan Perry Remington Robin Ryder Salem Shiloh Sutton Tatum Teagan Wynn Winter Alexis Bowie Casey Dylan Ash Taylor Kai Wren Harper-Lee Jody Lux Mercer Navy Onyx Poet Rain Scout Shay Sol Story True Vale Zephyr`;
+
+const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem("nm_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("nm_"+k,JSON.stringify(v))}catch(e){}}};
+
+const builtIn=[];const seen=new Set();
+for(const [list,g] of [[NEUTRAL,"n"],[GIRLS,"g"],[BOYS,"b"]])for(const n of list.split(/\s+/)){if(n.includes("-"))continue;const s=slug(n);if(seen.has(s))continue;seen.add(s);builtIn.push({name:n,g,s})}
+
+let me=LS.get("who",null), gFilter=LS.get("g","all"), theirsFirst=LS.get("tf",false);
+let settings={a:"Collin",b:"Emily",last:""};
+const swipes=new Map(), custom=new Map();
+let ready=false, deck=[], history=[], busy=false;
+const other=()=>me==="a"?"b":"a";
+const label=w=>settings[w]||(w==="a"?"Player 1":"Player 2");
+
+/* ---- storage: Netlify function at /api, with this phone as a backup ---- */
+let lastState=null,pushT=null,pushing=false,pushAgain=false,dragging=false,pending=false,lastSig="";
+const cacheKey=w=>"mine_"+w;
+async function api(path,opts){const r=await fetch("/api/"+path,{headers:{"content-type":"application/json"},cache:"no-store",...opts});if(!r.ok)throw new Error(r.status);return r.json()}
+function myMap(){const o={};for(const [id,v] of swipes)if(v.who===me)o[id.slice(2)]=v;return o}
+function saveMine(){if(me)LS.set(cacheKey(me),myMap())}
+function loadMine(){
+  if(!me)return;
+  for(const id of [...swipes.keys()])if(id.startsWith(me+"_"))swipes.delete(id);
+  const srv=(lastState&&lastState.swipes&&lastState.swipes[me])||{},loc=LS.get(cacheKey(me),{});
+  const all={...srv};for(const [s,v] of Object.entries(loc))if(!all[s]||(v.t||0)>=(all[s].t||0))all[s]=v;
+  for(const [s,v] of Object.entries(all))if(v&&v.who===me)swipes.set(me+"_"+s,v);
+}
+function schedulePush(){saveMine();clearTimeout(pushT);pushT=setTimeout(push,500)}
+async function push(){
+  if(!me)return;if(pushing){pushAgain=true;return}
+  pushing=true;const who=me;
+  try{await api("swipes/"+who,{method:"PUT",body:JSON.stringify(myMap())});if(store.offline){store.offline=false;setStatus()}}
+  catch(e){store.offline=true;flash("Offline — swipes are saved on this phone and will sync")}
+  pushing=false;if(pushAgain){pushAgain=false;push()}
+}
+const store={shared:true,offline:false,
+  set(c,id,o){
+    if(c==="swipes")schedulePush();
+    else if(c==="custom"){custom.set(id,o);api("custom",{method:"POST",body:JSON.stringify(o)}).catch(()=>flash("Couldn't add that name — try again"))}
+    else if(c==="settings")api("settings",{method:"PUT",body:JSON.stringify(o)}).catch(()=>flash("Couldn't save settings — try again"));
+  },
+  del(c,id){if(c==="swipes"){swipes.set(id,{who:id.slice(0,1),name:id.slice(2),del:true,t:Date.now()});schedulePush()}}
+};
+function flash(t){$("status").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(setStatus,3500)}
+function setStatus(){
+  if(!ready){$("status").textContent="Connecting…";return}
+  $("status").textContent=store.offline?"Offline — swipes will sync when you're back":`Swiping as ${label(me)} · ${label(other())} has swiped ${count(other())}`;
+}
+const live=v=>v&&!v.del;
+const count=w=>{let n=0;for(const v of swipes.values())if(v.who===w&&live(v))n++;return n};
+
+async function poll(){
+  let st;try{st=await api("state")}catch(e){if(!ready){store.offline=true;ready=true;loadMine();afterReady()}return}
+  const sig=JSON.stringify(st);if(sig===lastSig&&ready)return;lastSig=sig;lastState=st;
+  const p=other();
+  for(const id of [...swipes.keys()])if(!id.startsWith(me+"_"))swipes.delete(id);
+  for(const w of ["a","b"]){if(w===me)continue;for(const [s,v] of Object.entries(st.swipes[w]||{}))swipes.set(w+"_"+s,v)}
+  custom.clear();for(const v of st.custom||[])custom.set(slug(v.name),v);
+  if(st.settings)settings={...settings,...st.settings};
+  if(store.offline){store.offline=false}
+  if(!ready){ready=true;loadMine();afterReady();if(me&&Object.keys(LS.get(cacheKey(me),{})).length)schedulePush();return}
+  renderWho();refresh();
+}
+function connect(){poll();setInterval(()=>{if(document.visibilityState==="visible")poll()},4000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")poll()})}
+function afterReady(){renderWho();if(!me){$("whoSheet").hidden=false}buildDeck();refresh()}
+
+/* ---- deck ---- */
+const allNames=()=>{const c=[...custom.values()].map(v=>({name:v.name,g:v.g,s:slug(v.name),custom:true,by:v.by}));const cs=new Set(c.map(x=>x.s));return c.concat(builtIn.filter(x=>!cs.has(x.s)))};
+const fits=x=>gFilter==="all"||x.g==="n"||(gFilter==="girl"?x.g==="g":x.g==="b");
+const mine=s=>{const v=swipes.get(me+"_"+s);return live(v)?v:undefined}, theirs=s=>{const v=swipes.get(other()+"_"+s);return live(v)?v:undefined};
+function buildDeck(){
+  if(!me)return;
+  const left=allNames().filter(x=>fits(x)&&!mine(x.s));
+  const rank=x=>(x.custom?0:2)+(theirsFirst&&theirs(x.s)?.like?0:1);
+  left.sort((p,q)=>rank(p)-rank(q)||hash(me+p.s)-hash(me+q.s));
+  deck=left;
+}
+function refresh(rebuild){
+  if(!me)return;
+  if(dragging){pending=true;return}
+  if(rebuild||!deck.length||deck.some(x=>mine(x.s)))buildDeck();
+  else{const top=deck[0];buildDeck();if(top){const i=deck.findIndex(x=>x.s===top.s);if(i>0){deck.splice(i,1);deck.unshift(top)}}}
+  renderStage();renderMatches();setStatus();
+}
+function cardHTML(x,back){
+  const chip={g:"Girl",b:"Boy",n:"Either"}[x.g];
+  const full=settings.last?`<div class="full">${esc(x.name)} ${esc(settings.last)}</div>`:"";
+  const tag=x.custom?`<div class="new">Suggested by ${esc(label(x.by))}</div>`:"";
+  return `<div class="card${back?" back":""}">${tag}<div class="stamp yes">YES</div><div class="stamp no">NOPE</div><div class="nm">${esc(x.name)}</div>${full}<span class="chip ${x.g}">${chip}</span></div>`;
+}
+function renderStage(){
+  const st=$("stage");
+  if(!deck.length){st.innerHTML=`<div class="empty"><div><h2>That's every name.</h2><p>Check your matches, add your own, or switch to ${gFilter==="all"?"another list":"Both"} in settings.</p></div></div>`}
+  else st.innerHTML=(deck[1]?cardHTML(deck[1],true):"")+cardHTML(deck[0]);
+  const total=allNames().filter(fits).length;
+  $("prog").textContent=`${total-deck.length} of ${total} swiped`;
+  $("undo").disabled=!history.length;
+  $("yes").disabled=$("no").disabled=!deck.length;
+  bindDrag();
+}
+
+/* ---- swiping ---- */
+function bindDrag(){
+  const cards=$("stage").querySelectorAll(".card:not(.back)");const card=cards[cards.length-1];if(!card)return;
+  let x0=0,y0=0,dx=0,dy=0,on=false;
+  const yes=card.querySelector(".stamp.yes"),no=card.querySelector(".stamp.no");
+  card.addEventListener("pointerdown",e=>{if(busy)return;on=true;x0=e.clientX;y0=e.clientY;dx=dy=0;card.setPointerCapture(e.pointerId);card.style.transition="none";dragging=true});
+  card.addEventListener("pointermove",e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;card.style.transform=`translate(${dx}px,${dy*.3}px) rotate(${dx/18}deg)`;yes.style.opacity=Math.max(0,Math.min(1,dx/90));no.style.opacity=Math.max(0,Math.min(1,-dx/90))});
+  const end=()=>{if(!on)return;on=false;dragging=false;if(Math.abs(dx)>90)fling(dx>0);else{card.style.transition="transform .2s";card.style.transform="";yes.style.opacity=no.style.opacity=0;if(pending){pending=false;setTimeout(refresh,220)}}};
+  card.addEventListener("pointerup",end);card.addEventListener("pointercancel",end);
+}
+function fling(like){
+  if(busy||!deck.length)return;busy=true;
+  const cards=$("stage").querySelectorAll(".card:not(.back)");const card=cards[cards.length-1];
+  const s=card.querySelector(like?".stamp.yes":".stamp.no");s.style.opacity=1;
+  card.style.transition="transform .28s ease-in";card.style.transform=`translate(${like?150:-150}vw,40px) rotate(${like?30:-30}deg)`;
+  setTimeout(()=>{busy=false;decide(like);if(pending){pending=false;refresh()}},matchMedia("(prefers-reduced-motion:reduce)").matches?0:260);
+}
+function decide(like){
+  const x=deck.shift();if(!x)return;
+  const id=me+"_"+x.s;const rec={who:me,name:x.name,g:x.g,like,t:Date.now()};
+  swipes.set(id,rec);history.push(x);if(history.length>50)history.shift();
+  store.set("swipes",id,rec);
+  if(like&&theirs(x.s)?.like)showMatch(x.name);
+  renderStage();renderMatches();setStatus();
+}
+function undo(){
+  const x=history.pop();if(!x)return;
+  store.del("swipes",me+"_"+x.s);
+  deck=deck.filter(d=>d.s!==x.s);deck.unshift(x);renderStage();renderMatches();setStatus();
+}
+function showMatch(n){$("popName").textContent=n;$("popSub").textContent=`You and ${label(other())} both liked it.`;$("matchPop").hidden=false;$("popGo").focus()}
+
+/* ---- matches ---- */
+function matches(){
+  const out=[];for(const [id,v] of swipes){if(v.who!==me||!live(v)||!v.like)continue;const t=theirs(slug(v.name));if(t?.like)out.push({...v,s:slug(v.name),t:Math.max(v.t,t.t)})}
+  return out.sort((a,b)=>b.t-a.t);
+}
+function renderMatches(){
+  if(!me)return;
+  const m=matches();
+  $("mBadge").hidden=!m.length;$("mBadge").textContent=m.length;
+  $("mTitle").textContent=m.length?`${m.length} match${m.length>1?"es":""}`:"No matches yet";
+  $("mSub").textContent=m.length?`Names you and ${label(other())} both swiped right on, newest first.`:`Keep swiping. When you and ${label(other())} both like a name, it lands here.`;
+  const chip={g:"Girl",b:"Boy",n:"Either"};
+  $("mList").innerHTML=m.map(x=>`<div class="row"><span class="rn">${esc(x.name)}</span><span class="chip ${x.g}">${chip[x.g]}</span><button class="rm" data-s="${esc(x.s)}" aria-label="Remove ${esc(x.name)}">✕</button></div>`).join("");
+  const liked=[...swipes.values()].filter(v=>v.who===me&&live(v)&&v.like&&!theirs(slug(v.name))?.like).sort((a,b)=>b.t-a.t);
+  $("likeSum").textContent=`Names you liked that aren't matches yet (${liked.length})`;
+  $("likeTags").innerHTML=liked.map(v=>`<span>${esc(v.name)}</span>`).join("");
+}
+$("mList").addEventListener("click",e=>{
+  const b=e.target.closest(".rm");if(!b)return;
+  if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Remove";setTimeout(()=>{if(b.isConnected){b.classList.remove("sure");b.textContent="✕"}},3000);return}
+  const s=b.dataset.s,id=me+"_"+s,v=swipes.get(id);if(!v)return;
+  const rec={...v,like:false,t:Date.now()};swipes.set(id,rec);store.set("swipes",id,rec);renderMatches();
+});
+
+/* ---- who / settings / add ---- */
+function renderWho(){
+  $("pickA").textContent=label("a");$("pickB").textContent=label("b");
+  $("whoBtn").hidden=!me;$("whoBtn").textContent=me?label(me):"";
+}
+function pick(w){me=w;LS.set("who",w);history=[];loadMine();$("whoSheet").hidden=true;renderWho();buildDeck();refresh(true)}
+$("pickA").onclick=()=>pick("a");$("pickB").onclick=()=>pick("b");
+$("whoBtn").onclick=()=>{$("whoSheet").hidden=false};
+$("switchWho").onclick=()=>{$("setSheet").hidden=true;$("whoSheet").hidden=false};
+function segSet(seg,v,key){for(const b of seg.querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset[key]===v)}
+$("setBtn").onclick=()=>{segSet($("gSeg"),gFilter,"g");$("theirsFirst").checked=theirsFirst;$("last").value=settings.last||"";$("nA").value=settings.a;$("nB").value=settings.b;$("setSheet").hidden=false};
+$("gSeg").onclick=e=>{const b=e.target.closest("button");if(b)segSet($("gSeg"),b.dataset.g,"g")};
+$("saveSet").onclick=()=>{
+  gFilter=$("gSeg").querySelector("[aria-pressed=true]")?.dataset.g||"all";LS.set("g",gFilter);
+  theirsFirst=$("theirsFirst").checked;LS.set("tf",theirsFirst);
+  const ns={a:$("nA").value.trim().slice(0,20)||"Player 1",b:$("nB").value.trim().slice(0,20)||"Player 2",last:$("last").value.trim().slice(0,30)};
+  if(ns.a!==settings.a||ns.b!==settings.b||ns.last!==settings.last){settings={...settings,...ns};store.set("settings","main",settings)}
+  $("setSheet").hidden=true;renderWho();refresh(true);
+};
+let addG="g";
+$("addQuick").onclick=()=>{$("addName").value="";$("addMsg").textContent="";$("addSheet").hidden=false;setTimeout(()=>$("addName").focus(),50)};
+$("addSeg").onclick=e=>{const b=e.target.closest("button");if(b){addG=b.dataset.g;segSet($("addSeg"),addG,"g")}};
+$("addCancel").onclick=()=>{$("addSheet").hidden=true};
+$("addGo").onclick=()=>{
+  const raw=$("addName").value.trim().replace(/\s+/g," ");if(!raw){$("addMsg").textContent="Type a name first.";return}
+  const name=raw.charAt(0).toUpperCase()+raw.slice(1);const s=slug(name);if(!s){$("addMsg").textContent="Try letters only.";return}
+  if(mine(s)){$("addMsg").textContent=`You already swiped ${name}.`;return}
+  if(!custom.has(s)&&!builtIn.some(x=>x.s===s))store.set("custom",s,{name,g:addG,by:me,t:Date.now()});
+  const known=custom.get(s)||builtIn.find(x=>x.s===s);const g=known?known.g:addG;
+  const id=me+"_"+s,rec={who:me,name:known?known.name:name,g,like:true,t:Date.now()};swipes.set(id,rec);store.set("swipes",id,rec);
+  if(theirs(s)?.like)showMatch(rec.name);
+  $("addSheet").hidden=true;refresh(true);
+};
+for(const sh of document.querySelectorAll(".sheet"))sh.addEventListener("click",e=>{if(e.target===sh&&sh.id!=="whoSheet"||(e.target===sh&&me))sh.hidden=true});
+
+/* ---- tabs & keys ---- */
+function tab(m){$("swipeView").hidden=m;$("matchView").hidden=!m;$("tabSwipe").setAttribute("aria-current",!m);$("tabMatch").setAttribute("aria-current",m)}
+$("tabSwipe").onclick=()=>tab(false);$("tabMatch").onclick=()=>tab(true);
+$("yes").onclick=()=>fling(true);$("no").onclick=()=>fling(false);$("undo").onclick=undo;
+$("popGo").onclick=()=>{$("matchPop").hidden=true};
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("input"))return;
+  if(!$("matchPop").hidden&&(e.key==="Enter"||e.key==="Escape")){$("matchPop").hidden=true;return}
+  if(!$("swipeView").hidden&&[...document.querySelectorAll(".sheet")].every(s=>s.hidden)){
+    if(e.key==="ArrowRight")fling(true);else if(e.key==="ArrowLeft")fling(false);else if(e.key==="z"&&(e.metaKey||e.ctrlKey))undo();
+  }
+});
+
+connect();
+}
+</script>
+</body>
+</html>

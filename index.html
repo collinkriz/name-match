@@ -101,16 +101,42 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 
 <style>
 nav{display:flex;gap:8px;padding:6px 0}
-nav button{flex:1;min-height:48px;border-radius:14px;font-weight:700;border:2px solid var(--line)}
+nav button{flex:1;min-height:48px;padding:0 6px;border-radius:14px;font-weight:700;border:2px solid var(--line)}
 nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
 .badge{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--hot);color:#fff;font-size:13px;line-height:22px}
 footer{text-align:center;font-size:13px;color:var(--mute);padding:2px 0 10px}
 </style>
+<style>
+#histView{flex:1;overflow-y:auto;padding:6px 0 16px}
+#histView h2{font:400 34px/1.05 "Young Serif",Georgia,serif;margin:8px 0 10px}
+#histView .seg{margin-bottom:10px}
+#hSearch{margin-bottom:10px}
+#hCounts{color:var(--mute);margin:0 0 10px;font-size:15px}
+.hrow{display:flex;align-items:center;gap:10px;padding:10px 4px 10px 12px;border-bottom:1px solid var(--soft)}
+.hrow .mk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:15px;font-weight:700}
+.hrow .mk.y{background:var(--hot);color:#fff}.hrow .mk.x{border:2px solid var(--line)}
+.hrow .hn{font:400 22px/1.15 "Young Serif",Georgia,serif;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .both{font-size:12px;font-weight:700;color:var(--hot);flex:none}
+.hrow .when{font-size:13px;color:var(--mute);flex:none}
+.flip{min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--line);font-size:14px;font-weight:600;flex:none}
+#hMore{margin-top:12px}
+</style>
+<section id="histView" hidden>
+  <h2>Who swiped what</h2>
+  <div class="seg" id="hWho"><button data-w="a"></button><button data-w="b"></button></div>
+  <div class="seg" id="hKind"><button data-k="like">Liked</button><button data-k="pass">Passed</button><button data-k="all">All</button></div>
+  <input id="hSearch" type="search" placeholder="Search names" autocomplete="off">
+  <p id="hCounts"></p>
+  <div id="hList"></div>
+  <button class="ghost" id="hMore" hidden>Show more</button>
+</section>
+
 <nav>
   <button id="tabSwipe" aria-current="true">Swipe</button>
   <button id="tabMatch">Matches<span class="badge" id="mBadge" hidden></span></button>
+  <button id="tabHist">Swipes</button>
 </nav>
-<footer>Last updated Dec 15, 2026 · v1.3</footer>
+<footer>Last updated Dec 15, 2026 · v1.4</footer>
 </div>
 
 <style>
@@ -143,7 +169,7 @@ input,select{width:100%;font:16px Outfit,sans-serif;padding:12px 14px;border:2px
   <div class="seg" id="gSeg"><button data-g="girl">Girl</button><button data-g="boy">Boy</button><button data-g="all">Both</button></div>
   <p class="hint">Gender-neutral names show up in every option.</p>
   <label class="chk"><input type="checkbox" id="theirsFirst"> Show names my partner liked first</label>
-  <p class="hint">Faster matching, but you'll know which ones they liked.</p>
+  <p class="hint">Gets you to matches faster.</p>
   <label for="last">Last name (for the preview)</label>
   <input id="last" autocomplete="off" placeholder="Optional">
   <div class="two">
@@ -387,6 +413,7 @@ function matches(){
 }
 function renderMatches(){
   if(!me)return;
+  renderHist();
   const m=matches();
   $("mBadge").hidden=!m.length;$("mBadge").textContent=m.length;
   $("mTitle").textContent=m.length?`${m.length} match${m.length>1?"es":""}`:"No matches yet";
@@ -440,8 +467,45 @@ $("addGo").onclick=()=>{
 for(const sh of document.querySelectorAll(".sheet"))sh.addEventListener("click",e=>{if(e.target===sh&&sh.id!=="whoSheet"||(e.target===sh&&me))sh.hidden=true});
 
 /* ---- tabs & keys ---- */
-function tab(m){$("swipeView").hidden=m;$("matchView").hidden=!m;$("tabSwipe").setAttribute("aria-current",!m);$("tabMatch").setAttribute("aria-current",m)}
-$("tabSwipe").onclick=()=>tab(false);$("tabMatch").onclick=()=>tab(true);
+function tab(v){
+  const views={swipe:"swipeView",match:"matchView",hist:"histView"},tabs={swipe:"tabSwipe",match:"tabMatch",hist:"tabHist"};
+  for(const k in views){$(views[k]).hidden=k!==v;$(tabs[k]).setAttribute("aria-current",k===v)}
+  if(v==="hist"){hShown=150;renderHist()}
+}
+$("tabSwipe").onclick=()=>tab("swipe");$("tabMatch").onclick=()=>tab("match");$("tabHist").onclick=()=>tab("hist");
+
+/* ---- who swiped what ---- */
+let hWho=null,hKind="like",hShown=150;
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return"now";if(m<60)return m+"m";const hr=Math.round(m/60);if(hr<24)return hr+"h";const d=Math.round(hr/24);return d<7?d+"d":new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"})};
+function renderHist(){
+  if(!me||$("histView").hidden)return;
+  if(!hWho)hWho=other();
+  for(const b of $("hWho").querySelectorAll("button")){b.textContent=b.dataset.w===me?`Mine (${label(me)})`:label(b.dataset.w);b.setAttribute("aria-pressed",b.dataset.w===hWho)}
+  segSet($("hKind"),hKind,"k");
+  const q=slug($("hSearch").value||"");
+  const all=[...swipes.values()].filter(v=>v.who===hWho&&live(v));
+  const likes=all.filter(v=>v.like).length;
+  $("hCounts").textContent=`${label(hWho)} has liked ${likes} and passed on ${all.length-likes}.`;
+  const rows=all.filter(v=>(hKind==="all"||(hKind==="like")===v.like)&&(!q||slug(v.name).includes(q))).sort((a,b)=>b.t-a.t);
+  const otherW=hWho==="a"?"b":"a";
+  $("hList").innerHTML=rows.slice(0,hShown).map(v=>{
+    const s=slug(v.name),o=swipes.get(otherW+"_"+s),both=v.like&&live(o)&&o.like;
+    const flip=hWho===me?`<button class="flip" data-s="${esc(s)}">${v.like?"Change to no":"Change to yes"}</button>`:"";
+    return `<div class="hrow"><span class="mk ${v.like?"y":"x"}" aria-label="${v.like?"Liked":"Passed"}">${v.like?"♥":"✕"}</span><span class="hn">${esc(v.name)}</span>${both?'<span class="both">Match</span>':""}<span class="when">${ago(v.t)}</span>${flip}</div>`;
+  }).join("")||`<p class="sub">${q?"No names match that search.":hKind==="like"?"No likes yet.":hKind==="pass"?"No passes yet.":"Nothing swiped yet."}</p>`;
+  $("hMore").hidden=rows.length<=hShown;
+}
+$("hWho").onclick=e=>{const b=e.target.closest("button");if(b){hWho=b.dataset.w;hShown=150;renderHist()}};
+$("hKind").onclick=e=>{const b=e.target.closest("button");if(b){hKind=b.dataset.k;hShown=150;renderHist()}};
+$("hSearch").oninput=()=>{hShown=150;renderHist()};
+$("hMore").onclick=()=>{hShown+=150;renderHist()};
+$("hList").addEventListener("click",e=>{
+  const b=e.target.closest(".flip");if(!b)return;
+  const id=me+"_"+b.dataset.s,v=swipes.get(id);if(!live(v))return;
+  const rec={...v,like:!v.like,t:Date.now()};swipes.set(id,rec);store.set("swipes",id,rec);
+  if(rec.like&&theirs(b.dataset.s)?.like)showMatch(rec.name);
+  refresh();
+});
 $("yes").onclick=()=>fling(true);$("no").onclick=()=>fling(false);$("undo").onclick=undo;
 $("popGo").onclick=()=>{$("matchPop").hidden=true};
 document.addEventListener("keydown",e=>{

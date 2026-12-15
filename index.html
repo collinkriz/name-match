@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Name Match">
 <meta name="theme-color" content="#ffd23f">
@@ -14,7 +14,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#17140f);--ink:light-dark(#1d1a14,#f5efe2);--card:light-dark(#fffaf0,#2a241b);--soft:light-dark(#1d1a1414,#f5efe214);--mute:light-dark(#5b5241,#b9ae98);--hot:#ff4f5a;--line:light-dark(#1d1a14,#f5efe2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation;overscroll-behavior:none}
+button,input,select,label,nav,header,.panel{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
@@ -109,7 +110,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:2px 0 10px}
   <button id="tabSwipe" aria-current="true">Swipe</button>
   <button id="tabMatch">Matches<span class="badge" id="mBadge" hidden></span></button>
 </nav>
-<footer>Last updated Dec 15, 2026 · v1.2</footer>
+<footer>Last updated Dec 15, 2026 · v1.3</footer>
 </div>
 
 <style>
@@ -451,6 +452,10 @@ document.addEventListener("keydown",e=>{
   }
 });
 
+/* Stop iPhone double-tap and pinch zoom; it's an app, not a page */
+document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
+document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
+let lastTouch=0;document.addEventListener("touchend",e=>{const t=Date.now();if(t-lastTouch<350&&!e.target.closest("input,select")){e.preventDefault();const btn=e.target.closest("button");if(btn&&!btn.disabled)btn.click()}lastTouch=t},{passive:false});
 connect();
 }
 </script>

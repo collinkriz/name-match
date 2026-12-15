@@ -44,15 +44,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 main{flex:1;display:flex;flex-direction:column;min-height:0}
 #stage{flex:1;position:relative;margin:6px 0 10px;min-height:260px}
 .card{position:absolute;inset:0;background:var(--card);border:3px solid var(--line);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-shadow:0 6px 0 var(--line);touch-action:none;user-select:none;will-change:transform}
-.card.back{transform:scale(.94) translateY(14px);box-shadow:none;opacity:.7}
+.card{z-index:2;transform:translate3d(0,0,0);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s,box-shadow .3s;backface-visibility:hidden}
+.card.back{z-index:1;transform:translate3d(0,14px,0) scale(.94);box-shadow:none;opacity:.7}
+.card.enter{opacity:0}
+.card.gone{z-index:3}
 .card .nm{font:400 clamp(48px,15vw,84px)/1.02 "Young Serif",Georgia,serif;overflow-wrap:anywhere}
 .card .full{margin-top:14px;font-size:18px;color:var(--mute)}
 .chip{display:inline-block;margin-top:16px;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--soft)}
 .chip.g{background:#ff4f5a26}.chip.b{background:#3b82f626}.chip.n{background:#f5a6232e}
 .new{position:absolute;top:18px;left:18px;font-size:13px;font-weight:700;color:var(--hot)}
 .stamp{position:absolute;top:26px;font:700 26px/1 Outfit,sans-serif;padding:6px 14px;border:4px solid;border-radius:12px;opacity:0}
-.stamp.yes{right:22px;color:var(--hot);transform:rotate(12deg)}
-.stamp.no{left:22px;color:var(--ink);transform:rotate(-12deg)}
+.stamp.yes{left:22px;color:var(--hot);transform:rotate(-12deg)}
+.stamp.no{right:22px;color:var(--ink);transform:rotate(12deg)}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
 .empty h2{font:400 34px/1.05 "Young Serif",Georgia,serif;margin:0 0 8px}
 #acts{display:flex;justify-content:center;align-items:center;gap:22px;padding-bottom:8px}
@@ -105,7 +108,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:2px 0 10px}
   <button id="tabSwipe" aria-current="true">Swipe</button>
   <button id="tabMatch">Matches<span class="badge" id="mBadge" hidden></span></button>
 </nav>
-<footer>Last updated Dec 15, 2026 · v1.0</footer>
+<footer>Last updated Dec 15, 2026 · v1.1</footer>
 </div>
 
 <style>
@@ -181,6 +184,11 @@ const GIRLS=`Olivia Emma Charlotte Amelia Sophia Mia Isabella Ava Evelyn Luna Ha
 const BOYS=`Liam Noah Oliver James Elijah William Henry Lucas Benjamin Theodore Mateo Levi Sebastian Daniel Jack Michael Alexander Owen Asher Samuel Ethan Leo Jackson Hudson Luca Maverick Ezra Wyatt Grayson Isaac Julian Thomas David Elias Miles Ezekiel Jacob Waylon Jaxon Joseph John Carter Gabriel Silas Cooper Luke Lincoln Anthony Isaiah Charles Josiah Beau Theo Caleb Nathan Adam Andrew Aaron Atlas August Axel Barrett Bennett Brooks Callum Calvin Cash Christopher Colton Connor Dean Declan Desmond Dominic Easton Edward Eli Emmett Enzo Everett Felix Finn Fletcher Ford Francis George Graham Grant Gus Harrison Hayes Hugo Ian Jasper Jude Knox Lachlan Landon Leon Louis Malcolm Marcus Mason Matthew Max Milo Nash Nolan Oscar Otis Patrick Peter Philip Ronan Roman Ryan Simon Soren Spencer Tate Tobias Tucker Victor Vincent Walter Wesley Xavier Zachary Zane Abel Alden Ambrose Amos Archer Arlo Arthur Bear Bodhi Brady Brody Cal Chase Clark Clyde Cohen Conrad Crew Dashiell Dexter Elliott Ernest Flynn Frank Gideon Hank Harvey Hendrix Holden Horace Ira Jonah Jonas Joel Lewis Lionel Lyle Magnus Marshall Moses Murphy Nico Odin Orion Otto Pierce Ralph Ray Reid Rhys Ruben Rufus Russell Shepherd Stellan Sullivan Teddy Thatcher Wells Wilder Winston Wolfgang Zeke Ali Amir Arjun Dev Diego Hiro Idris Javier Kenji Omar Rafael Santiago Tariq Yusuf Kofi Malik Andre Cyrus Darius Elio Fox Huck Jett Koa Lars Mack Wade Bruce Coen Duke Emil Kieran Leif Porter Quentin Royce Sterling Tom Albert Alfie Angus Anders Augustine Benji Bram Brendan Bryce Caspar Cedric Cole Cormac Dalton Damian Davis Edwin Ellison Emory Ezio Fabian Ferris Forrest Gavin Gordon Griffin Hamish Harold Heath Henrik Jensen Jasper-Lee Jordan-Lee Julius Keaton Kingston Lawson Lorenzo Lucian Luther Marco Mario Martin Micah Mitchell Nathaniel Neil Nelson Niall Noel-James Oren Orson Pablo Paul Percy Quincy Raphael Raymond Rocco Rhett Ronin Salvador Samson Seth Solomon Stanley Stefan Thaddeus Tristan Troy Upton Vaughn Wallace Warren Wilbur Xander Yosef Zion`;
 const NEUTRAL=`Avery Riley Quinn Sage Stevie Marlowe Rowan Emerson Hollis Lennon Oakley Remy Jamie Emery Parker Reese River Phoenix Finley Hayden Jordan Kendall Morgan Peyton Reagan Sawyer Rory Blake Charlie Dakota Drew Ellis Frankie Indigo Jules Lane Lou Monroe Noel Ocean Ari Arden Bellamy Briar Cameron Campbell Dallas Ember Gray Hunter Jesse Justice Kit Lake Linden Marley Milan Perry Remington Robin Ryder Salem Shiloh Sutton Tatum Teagan Wynn Winter Alexis Bowie Casey Dylan Ash Taylor Kai Wren Harper-Lee Jody Lux Mercer Navy Onyx Poet Rain Scout Shay Sol Story True Vale Zephyr`;
 
+/* Most popular US names of 2020–2024 (Social Security Administration data) */
+const SSA_N=`Avery Riley Parker Rowan River Charlie Sawyer Quinn Eden Hayden Amari Emerson Blake Peyton Elliott Sage Oakley Finley Tatum Phoenix Rory Remington Reese Dakota Sutton Morgan Dallas Taylor Lennox Ariel Shiloh Lennon Milan Ari Ellis Armani Alexis Remy London Palmer Reign Harley Kendall Spencer Rylan Kamari Casey Baylor Royal Leighton Emory Salem Gianni Onyx Sterling Skyler Denver Briar Legacy Azariah Drew Noel Lyric Memphis Jamie Kamryn Sunny Rowen Sevyn Miller Bellamy Frankie Ocean Reece Murphy Chandler Monroe Karsyn Layne Dior Amiri Justice Quincy Tru Robin Finnley Holland Rio Amani Santana Charley Halo Sloan Kingsley Layton Jessie Henley Scout Sky Madden Kelly Ira Khari Landry Campbell Sol Arden Cadence Joey Jream Kacey Aries Whitley True Yael Landyn Harlem Rayne Artemis Braelyn Amaris Grey Indigo Everest Hollis Shay Elisha Seven Joan Shea Kaydence Ellison Chosen Jaycee Jaylin Rowyn Indy Bowie Austyn Egypt Laken Jesiah Sidney Ever Ollie Kodi Shai Azari Ripley Ronnie`;
+const SSA_G=`Olivia Emma Charlotte Amelia Sophia Mia Isabella Ava Evelyn Harper Luna Camila Sofia Elizabeth Eleanor Gianna Scarlett Abigail Emily Ella Chloe Aria Mila Penelope Violet Hazel Nora Aurora Layla Ellie Lily Madison Nova Grace Isla Zoe Eliana Willow Emilia Lucy Victoria Ivy Stella Zoey Hannah Naomi Elena Leah Lillian Maya Paisley Addison Delilah Valentina Everly Natalie Genesis Madelyn Kinsley Claire Ruby Sophie Alice Leilani Sadie Josephine Audrey Brooklyn Aaliyah Autumn Kennedy Savannah Aubrey Emery Caroline Anna Adeline Bella Hailey Skylar Gabriella Natalia Cora Jade Ariana Allison Serenity Sarah Athena Vivian Maria Lydia Madeline Eloise Iris Liliana Clara Nevaeh Ayla Lyla Eva Melody Lainey Raelynn Samantha Maeve Rylee Julia Hadley Piper Everleigh Josie Eliza Daisy Rose Brielle Alaia Melanie Lucia Remi Margaret Juniper Arya Millie Adalynn Mary Elliana Amara Isabelle Cecilia Esther Alina Mackenzie Sienna Ashley Georgia Summer Valerie Reagan Ximena Freya Emersyn Magnolia Catalina Sloane Valeria Kehlani Kaylee Isabel Blakely Ember Juliette Amaya Katherine Arianna Genevieve Brianna Anastasia Andrea June Margot Adalyn Jasmine Bailey Olive Kylie Callie Ariella Amira Alexandra Rosalie Ada Oaklynn Norah Sara Alani Ruth Faith Elsie Alana Khloe Gemma Molly Journee Myla Ryleigh Alaina Amy Noelle Arabella Lilah Brynlee Harmony Phoebe Kaia Presley Aliyah Kimberly Aspen Annie Lila Zuri Juliana Evangeline Zara Ana Hallie Wren Londyn Adaline Selena Vera Leila Diana Aubree Saylor Lia Gracie Nyla Lilly Rachel Jordyn Kamila Elise Mariana Vivienne Delaney Haven Angela Marley Kailani Miriam Camille Daniela Elaina Lola Hope Leia Lilith Kiara Lena Daphne Kaylani Stevie Harlow Teagan Blair Sydney Milani Jane Adelaide Wrenley Lucille Kali Brooke Malia Celeste Gia Octavia Alyssa Collins Vanessa Kayla Dahlia Adelyn Alayna Evie Aitana Laila Payton Talia Juliet Ophelia Maggie Annabelle Rebecca Mya Tessa Alora Cataleya Angelina Journey Trinity Joanna Camilla Mabel Noa Thea Catherine Nicole Lauren Mckenna Julianna Samara Adriana Alivia Jocelyn Gabriela Evelynn Paige Elianna Charlee Nina Amina Celine Maisie Winter Jayla Raegan Fiona Briella Selah Brooklynn Alayah Madilyn Esme Fatima Mariah Luciana Giselle Rosemary Gracelynn Amora Poppy Danna Ariyah Nayeli Dream Alessia Mckenzie Aniyah Kalani Laura Heidi Antonella Regina Wynter Alaya Cali Lilliana Adelynn Brynn Esmeralda Melissa Serena Michelle Alexandria Gwendolyn Francesca Viviana Willa Demi Sabrina Raelyn Everlee Malani Alessandra Raven Lana Arielle Anaya Gracelyn Frances Azalea Makayla Meadow Veronica Amiyah Rosie Elle Destiny Kira Madeleine Izabella Aylin Nylah Hattie Astrid Miracle Adelina Daleyza Helen Alicia Annalise Makenna Joy Charli Camryn Sylvia Carmen Aisha Aurelia Rylie Elaine Elisa Navy Matilda Liana Felicity Sarai Daniella Brinley Bianca Mira Skye Avianna Haisley Maia Colette Lexi Maryam Kate Holly Raya Alexa Ailany Carolina Scarlet Alison Zariah Alanna Itzel Paris Julieta Cassidy Lorelei Emely Allie Saige Marlee Helena Ariah Amanda Nadia Stephanie Gabrielle Danielle Makenzie Ailani Royalty Lorelai Heaven Dorothy Ainsley Paislee Elora Sylvie Madelynn Maddison Anya Xiomara Mallory Katalina Jessica Maren Kora Jennifer Kenzie Alma Lyra Edith Jimena Oaklee Renata Emmy Jacqueline Macie Emelia Leona Jolene Mylah Imani Ivory Fernanda Bonnie April Bristol Averie Maliyah Opal Mae Keira Jazlyn Amirah Kayleigh Kinley Alondra Hanna Eve Kyla Kaliyah Katie Amber Meredith Cecelia Clementine Dayana Virginia Ariya Sierra Anahi Briana Blaire Amalia Charleigh Yaretzi Scottie Braelynn Miley Oaklyn Addilyn Beatrice Calliope Mariam Alejandra Miranda Nalani Faye Alia Kennedi Emerie Reyna Abby Lylah Shelby Ivanna Estella Kaitlyn Myra Mara Maci Florence Nia Emberly Rhea Lilian Zahra Melany Oakleigh Kensley Anne Reina Madilynn Maxine Mina Elodie Leyla Davina Amaia Yara Romina Adley Sasha Haley Margo Louise Lina Jenna Angelica Capri Journi Gloria Chaya Marie Mckinley Hadassah Kelsey Jaliyah Kathryn Rosalia Leslie Priscilla Aviana Erin Cassandra Zariyah Indie Michaela Mikayla Winnie Aleena Aliana Tiana Melina Rosa Eileen Siena Nola Irene Noemi Analia Marina Zelda Nellie Ellianna Kendra Macy Jayleen Jazmin Kataleya Jemma Laney Arleth Marceline Adrianna Bethany Mavis Thalia Christina Aleah Kylee Angie Megan Aliza Kyra Malaysia Della Julie Estrella Sariyah Marilyn Iyla Chelsea Vienna Janelle Cleo Laurel Keilani Isabela Halle Galilea Amoura Emmie Karina Khaleesi Coraline Cheyenne Wrenlee Karla Jovie Novah Martha Flora Ila Kenna Lara Penny Estelle Selene Monica Aileen Freyja Skyla Liv Aya Lillie Jaylani Carly Zaylee Malaya Rayna Dani Savanna Jenesis Fallon Alisson Johanna Hana Alena Bridget Persephone Yareli Louisa Ashlyn Leilany Chana Elowyn Dulce Liberty Milana Violeta Treasure Rivka Clover Theodora Adalee Nala Naya Pearl Kiana Kori Milena Andi Lacey Kimber Promise Marleigh Paula Ensley Novalee Belen Goldie Lea Ramona Elyse Paulina Zaniyah Jada Mikaela Marlowe Allyson Arlette Aila Noor Celia Kassidy Waverly Gwen Kinslee Jolie Amayah Emerald Adele Loretta Brynleigh Mercy Jayda Katelyn Birdie Janiyah Ashlynn Zaria Giana Joelle Giuliana Amelie Kamiyah Taytum Hayley Livia Alexia Kara Veda Teresa Linda Berkley Marisol Samira Kallie Roselyn Valery Aliya Bria Greta Harmoni Anika Marigold Zendaya Marianna Cynthia Hadlee Jazmine Harlee Vada Anais Baylee Love Araceli Zora Arlet Azaria Alianna Tiffany Stormi Alaiya Iliana Keyla Giovanna Lilianna Brittany Saoirse Emmalyn Aspyn Khalani Nyomi Billie Annika Rebekah Jianna Elina Aubrie Bailee Kaiya Lenora Judith Rosalyn Madisyn Lilyana Ayleen Barbara Avah Zoya Rosalee Luz Raina Meilani Georgina Deborah Dalia Bexley Zainab Rosalina Madalyn Lakelynn Laylah Elia Clare Magdalena Natasha Zayla Salma Julissa Kairi Emmeline Jaylah Leanna Maisy Simone Lottie Averi Lauryn Luella Aubriella Inaya Luisa Princess Emberlynn Avayah Malayah Chanel Nancy Yasmin Sariah Tinsley Tallulah Aubrielle Yamileth Brylee Paloma Nataly Avalynn Ryann Lyanna Keily Maddie Ainhoa Etta Ellen Itzayana Lakelyn Lisa Raquel Laylani Kaisley Elsa Scarlette Zhuri Guinevere Elisabeth Kimora Kenia Kahlani Angelique Eleanora Soleil Paisleigh Maleah Hadleigh Saanvi Lexie Aylani Avani Nyra Nori Emiliana Winona Seraphina Kynlee Xyla Joyce Arely Carla Violette Belle Lilia Ruthie Paola Giavanna Whitney Sarahi Aura Esperanza Kaya Andie Sapphire Kiera Kyleigh Kailey Aniya Cielo Guadalupe Addyson Crystal Haylee Aadhya Solana Ayah Zola Adhara Clarissa Kamilah Reya Araya Corinne Dana Kathleen Soraya Braylee Winifred Cordelia Ayra Tori Mattie Keziah Nathalia Vida Addilynn Sandra Melani Maylee Aleia Jazlynn Frida Jillian Jaylee Claudia Renee Blessing Nathalie Karen Ingrid Aarya Marcella Addisyn Mazikeen Darcy Celina Elouise Aiyana India Aminah Tilly Micaela Miah Annabella Mazie Kaylie Zyla Meghan Dania Amyra Ivey Ansley Susan Taliyah Maelynn Emani Malka Layan Dalary Emmaline Carolyn Ann Erika Harriet Tara Marjorie Ivana Ayana Viola Tatiana Cara Neriah Loyalty Jaylene Leylani Libby Desiree Dalilah Leena`;
+const SSA_B=`Liam Noah Oliver Elijah James William Henry Lucas Benjamin Theodore Mateo Levi Sebastian Jack Daniel Michael Alexander Ethan Samuel Owen Mason Jackson Asher John Ezra Leo Joseph Jacob David Logan Hudson Aiden Luke Julian Matthew Wyatt Luca Grayson Dylan Gabriel Isaac Elias Maverick Carter Anthony Thomas Jayden Miles Santiago Charles Josiah Lincoln Caleb Ezekiel Christopher Isaiah Joshua Nathan Andrew Cooper Nolan Cameron Adrian Jaxon Angel Roman Aaron Kai Waylon Eli Christian Ryan Axel Wesley Ian Brooks Jonathan Bennett Colton Leonardo Robert Easton Landon Weston Jeremiah Everett Beau Silas Jose Jameson Jordan Micah Hunter Greyson Thiago Dominic Adam Xavier Austin Nicholas Gael Carson Jace Walker Connor Theo Amir Kayden Damian Emmett Myles Enzo August Luka Declan Jaxson Ryder Vincent Harrison Giovanni Milo Evan Adriel Atlas Jasper Kingston Jonah Diego Luis Bryson Lorenzo Archer George Legend Arthur Jason Nathaniel Zion Chase Brayden Emiliano Cole Carlos Juan Calvin Graham Ashton Braxton Malachi Ivan Jude Matteo Rhett Elliot Jayce Dean Max Zachary Leon Tyler Ayden Ace Jesus Ryker Maxwell Kaiden Bentley Dawson Emmanuel Arlo Antonio Judah Camden Kevin Justin Alan Maddox Finn Messiah Matias Miguel Nicolas Beckett Tucker Zayden Emilio Alex Felix Jesse Barrett Gavin Brandon Alejandro Brody Xander Timothy Abel Abraham Karter Beckham Peter Andres Victor Hayes Adonis Joel Edward Oscar Knox Patrick Richard Jett King Caden Grant Tristan Eric Kyrie Griffin Lukas Rafael Callum Marcus Colt Israel Nash Stetson Jeremy Mark Steven Malakai Javier Louis Simon Tate Nico Kairo Kaleb Omar Paul Kash Bryce Holden Preston Lane Kenneth Crew Paxton Cohen Zane Jax Zayn Walter Ronan Kaden Kyler Cash Tobias Atticus Jorge Maximus Maximiliano Kayson Muhammad Hendrix Bryan Derek Aidan Elian Ismael Malcolm Brian Clayton Josue Bodhi Brady Francisco Colin Martin Cayden Aziel Cody Damien Andre Brantley Jensen Angelo Jaylen Cade Cruz Dante Reid Erick Cyrus Warren Otto Khalil Niko Gideon Ali Zander Joaquin Karson Cristian Romeo Manuel Bradley Jaden Anderson Kobe Orion Daxton Cairo Leonel Callan Wade Colson Ezequiel Chance Raymond Eduardo Fernando Harvey Prince Stephen Julius Ricardo Odin Kade Zyaire Killian Bowen Sullivan Titus Jaziel Edwin Mario Cesar Travis Kameron Briggs Kane Desmond Hector Russell Saint Jake Jared Archie Kyle Jay Koa Gunner Marshall Luciano Sean Marco Mathias Tanner Lawson Nasir Sergio Rhys Tyson Colter Wilder Iker Malik Pablo Raiden Grady Franklin Corbin Zayne Winston Kashton Baker Sonny Ibrahim Hugo Pedro Apollo Santino Clark Nehemiah Edgar Forrest Johnny Royce Solomon Reed Devin Eithan Kylo Damon Ares Dariel Banks Shepherd Ronin Finnegan Alijah Donovan Kian Hank Kohen Bodie Esteban Garrett Erik Major Fabian Jeffrey Caiden Frank Wells Kendrick Kyson Leonidas Troy Kason Matthias Jaiden Isaias Andy Augustus Francis Tripp Adan Collin Johnathan Frederick Emanuel Ruben Lewis Callen Raphael Jaxton Philip Koda Uriel Kieran Marcos Moshe Asa Dalton Bo Kaison Ford Leland Porter Lucca Jalen Seth Jasiah Zaire Gregory Alonzo Roberto Kolton Rocco Mack Princeton Sylas Dax Trevor Ayaan Dominick Jayceon Moses Kasen Deacon Callahan Zaiden Tadeo Valentino Jonas Allen Makai Rodrigo Conrad Cassius Pierce Yusuf Bruce Enrique Shane Moises Conor Kylian Soren Marcelo Omari Kylan Braylen Lucian Mohamed Armando Zachariah Ridge Jase Maximilian Hezekiah Kamden Lawrence Shawn Keegan Izaiah Saul Kenzo Benson Dorian Roy Leandro Jamari Camilo Keanu Nikolai Zain Samson Atreus Jamir Phillip Kaysen Gunnar Alessandro Jayson Ledger Julio Ronald Gerardo Johan Boone Albert Arjun Raul Braylon Scott Jamison Sincere Lionel Jaime Emmitt Hamza Ander Danny Conner Clay Arturo Davis Cannon Mohammad Corey Rayan Colby Anakin Drake Brixton Emir Samir Boston Huxley Augustine Rome Gage Eliam Marvin Ryland Kayce Nikolas Fletcher Roland Dexter Abram Krew Gustavo Julien Alden Quentin Donald Yosef Lian Mohammed Amos Abdiel Zeke Case Otis Mauricio Aarav Maximo Dustin Cillian Chaim Sam Ahmad Kareem Ahmed Westin Axton Dennis Raylan Keith Musa Louie Duke Ozzy Darius Leonard Kyree Wilson Derrick Zaid Uriah Harlan Creed Bruno Chris Caspian Kannon Vicente Dario Houston Mac Trey Brycen Landen Mylo Watson Flynn Marcel Edison Westley Carmelo Issac Cayson Salvador Kyro Zakai Alberto Trace Rex Clyde Lee Tomas Eliseo Tony Vincenzo Rayden Roger Amias Ty Lachlan Tommy Alec Elio Dillon Jefferson Nathanael Jakari Junior Aron Brock Alfredo Forest Hassan Harry Trenton Zayd Jerry Ambrose Alvin Wayne Nelson Cason Dakari Nixon Cassian Riggs Eliel Quinton Zyair Casen Azriel Noe Magnus Jaxxon Enoch Truett Hugh Valentin Azrael Cal Douglas Ray Bridger Aden Benicio Kaizen Misael Blaze Neil Dilan Ben Bjorn Yehuda Keaton Lochlan Jimmy Alvaro Alonso Orlando Kaiser Jagger Avi Aryan Ramon Koen Ricky Stanley Gatlin Idris Langston Jedidiah Loyal Lance Jakai Rey Marcellus Kiaan Joziah Zahir Mitchell Melvin Boden Azael Brayan Rohan Devon Eddie Curtis Abdullah Evander Rocky Bear Crue Titan Franco Avyaan Byron Wes Guillermo Kellan Rudy Allan Ermias Thaddeus Zamir Kenji Mathew Wylder Joe Vihaan Rhodes Brendan Yahir Karim Castiel Anders Santos Yousef Jiraiya Dash Darren Cullen Damir Reuben Dane Ernesto Arian Colten Axl Jon Brodie Calum Bode Bryant Felipe Alfred Ayan Kellen Eugene Leroy Judson Ishaan Fisher Korbin Wesson Ameer Mustafa Talon Mccoy Yahya Leif Kase Van Damari Kylen Jeremias Maurice Demetrius Khai Salvatore Mekhi Ezrah Waylen Jericho Deandre Zev Jones Jaxtyn Thatcher Kabir Henrik Alistair Zechariah Gian Kye Ignacio Larry Aldo Brennan Zavier Randy Jadiel Cain Heath Zyon Westyn Stefan Shepard Khalid Ryatt Kolson Harold Alfonso Darian Carl Alaric Adler Ulises Mordechai Ahmir Darwin Osiris Jovanni Khaza Bronson Kelvin Wallace Brecken Jairo Kristian Jaxx Agustin Gary Teo Kaisen Aurelio Yisroel Coleson Dereck Jahmir Vance Kace Izan Dangelo Kole Jakob Jabari Benedict Abner Meir Shmuel Kyaire Braden Kristopher Duncan Crosby Gordon Dutton Niklaus Cedric Kartier Branson Rene Imran Rodney Neo Jamal Dominik Marlon Blaine Canaan Ephraim Foster Massimo Atharv Yaakov Fox Eliezer Dion Coen Yadiel Boaz Benny Kody Howard Stone Lucien Jair Shimon Terry Osman Graysen Davion Bobby Dimitri Turner Brett Kalel Kenai Beck Billy Lyle Gerald Jakobe Aydin Jasiel Kyren Yitzchok Rogelio Rowdy Matheo Shlomo Cory Asaiah Menachem Kooper Nazir Lev Syncere Montgomery Merrick Casper Veer Reginald Bishop Beaux Adrien Ernest Mikael Ozias Cashton Jacoby Kyng Avraham Maxton Josias Decker Danilo Davian Eren Slade Dayton Cartier Ash Mike Granger Laith Semaj Marc Dhruv Mariano Keenan Knowledge Will Rishi Jordy Maison Cristiano Trent Ramiro Juelz Kaius Harris Ivaan Hakeem Carlo Zayan`;
+
 const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
@@ -188,7 +196,7 @@ const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem("nm_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("nm_"+k,JSON.stringify(v))}catch(e){}}};
 
 const builtIn=[];const seen=new Set();
-for(const [list,g] of [[NEUTRAL,"n"],[GIRLS,"g"],[BOYS,"b"]])for(const n of list.split(/\s+/)){if(n.includes("-"))continue;const s=slug(n);if(seen.has(s))continue;seen.add(s);builtIn.push({name:n,g,s})}
+for(const [list,g] of [[NEUTRAL,"n"],[GIRLS,"g"],[BOYS,"b"],[SSA_N,"n"],[SSA_G,"g"],[SSA_B,"b"]])for(const n of list.split(/\s+/)){if(n.includes("-"))continue;const s=slug(n);if(seen.has(s))continue;seen.add(s);builtIn.push({name:n,g,s})}
 
 let me=LS.get("who",null), gFilter=LS.get("g","all"), theirsFirst=LS.get("tf",false);
 let settings={a:"Collin",b:"Emily",last:""};
@@ -267,46 +275,91 @@ function refresh(rebuild){
   else{const top=deck[0];buildDeck();if(top){const i=deck.findIndex(x=>x.s===top.s);if(i>0){deck.splice(i,1);deck.unshift(top)}}}
   renderStage();renderMatches();setStatus();
 }
-function cardHTML(x,back){
+const RM=matchMedia("(prefers-reduced-motion:reduce)");
+function cardSig(x){return [x.name,x.g,settings.last||"",x.custom?label(x.by):""].join("|")}
+function makeCard(x){
   const chip={g:"Girl",b:"Boy",n:"Either"}[x.g];
   const full=settings.last?`<div class="full">${esc(x.name)} ${esc(settings.last)}</div>`:"";
   const tag=x.custom?`<div class="new">Suggested by ${esc(label(x.by))}</div>`:"";
-  return `<div class="card${back?" back":""}">${tag}<div class="stamp yes">YES</div><div class="stamp no">NOPE</div><div class="nm">${esc(x.name)}</div>${full}<span class="chip ${x.g}">${chip}</span></div>`;
+  const el=document.createElement("div");el.className="card back enter";el.dataset.s=x.s;el.dataset.sig=cardSig(x);
+  el.innerHTML=`${tag}<div class="stamp yes">YES</div><div class="stamp no">NOPE</div><div class="nm">${esc(x.name)}</div>${full}<span class="chip ${x.g}">${chip}</span>`;
+  bindDrag(el);return el;
 }
+/* Keep the card elements that are already on screen, so the back card slides forward instead of being redrawn. */
 function renderStage(){
-  const st=$("stage");
-  if(!deck.length){st.innerHTML=`<div class="empty"><div><h2>That's every name.</h2><p>Check your matches, add your own, or switch to ${gFilter==="all"?"another list":"Both"} in settings.</p></div></div>`}
-  else st.innerHTML=(deck[1]?cardHTML(deck[1],true):"")+cardHTML(deck[0]);
+  const st=$("stage"),want=deck.slice(0,2);
+  st.querySelector(".empty")?.remove();
+  for(const el of st.querySelectorAll(".card:not(.gone)")){
+    const i=want.findIndex(x=>x.s===el.dataset.s);
+    if(i<0||el.dataset.sig!==cardSig(want[i]))el.remove();
+  }
+  want.forEach((x,i)=>{
+    let el=[...st.querySelectorAll(".card:not(.gone)")].find(e=>e.dataset.s===x.s);
+    if(!el){el=makeCard(x);st.appendChild(el);void el.offsetWidth;el.classList.remove("enter")}
+    if(i===0&&el.classList.contains("back")){el.classList.remove("back");el.style.transform=el.style.opacity="";el.style.transition=""}
+    if(i===1&&!el.classList.contains("back"))el.classList.add("back");
+  });
+  if(!want.length)st.insertAdjacentHTML("beforeend",`<div class="empty"><div><h2>That's every name.</h2><p>Check your matches, add your own, or switch to ${gFilter==="all"?"another list":"Both"} in settings.</p></div></div>`);
   const total=allNames().filter(fits).length;
   $("prog").textContent=`${total-deck.length} of ${total} swiped`;
   $("undo").disabled=!history.length;
   $("yes").disabled=$("no").disabled=!deck.length;
-  bindDrag();
 }
 
 /* ---- swiping ---- */
-function bindDrag(){
-  const cards=$("stage").querySelectorAll(".card:not(.back)");const card=cards[cards.length-1];if(!card)return;
-  let x0=0,y0=0,dx=0,dy=0,on=false;
+const topCard=()=>$("stage").querySelector(".card:not(.back):not(.gone)");
+const backCard=()=>$("stage").querySelector(".card.back:not(.gone)");
+function bindDrag(card){
+  let x0=0,y0=0,dx=0,dy=0,on=false,raf=0,back=null,tLast=0,xLast=0,vx=0;
   const yes=card.querySelector(".stamp.yes"),no=card.querySelector(".stamp.no");
-  card.addEventListener("pointerdown",e=>{if(busy)return;on=true;x0=e.clientX;y0=e.clientY;dx=dy=0;card.setPointerCapture(e.pointerId);card.style.transition="none";dragging=true});
-  card.addEventListener("pointermove",e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;card.style.transform=`translate(${dx}px,${dy*.3}px) rotate(${dx/18}deg)`;yes.style.opacity=Math.max(0,Math.min(1,dx/90));no.style.opacity=Math.max(0,Math.min(1,-dx/90))});
-  const end=()=>{if(!on)return;on=false;dragging=false;if(Math.abs(dx)>90)fling(dx>0);else{card.style.transition="transform .2s";card.style.transform="";yes.style.opacity=no.style.opacity=0;if(pending){pending=false;setTimeout(refresh,220)}}};
+  const paint=()=>{raf=0;
+    card.style.transform=`translate3d(${dx}px,${dy*.25}px,0) rotate(${dx/22}deg)`;
+    yes.style.opacity=Math.min(1,Math.max(0,dx/80));no.style.opacity=Math.min(1,Math.max(0,-dx/80));
+    if(back){const p=Math.min(1,Math.abs(dx)/140);back.style.transform=`translate3d(0,${14-14*p}px,0) scale(${.94+.06*p})`;back.style.opacity=.7+.3*p}
+  };
+  card.addEventListener("pointerdown",e=>{
+    if(card.classList.contains("back")||card.classList.contains("gone"))return;
+    on=true;dragging=true;x0=xLast=e.clientX;y0=e.clientY;tLast=e.timeStamp;dx=dy=vx=0;
+    back=backCard();card.setPointerCapture(e.pointerId);card.style.transition="none";if(back)back.style.transition="none";
+  });
+  card.addEventListener("pointermove",e=>{
+    if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;
+    const dt=e.timeStamp-tLast;if(dt>0){vx=.7*vx+.3*((e.clientX-xLast)/dt);tLast=e.timeStamp;xLast=e.clientX}
+    if(!raf)raf=requestAnimationFrame(paint);
+  });
+  const end=()=>{
+    if(!on)return;on=false;dragging=false;if(raf){cancelAnimationFrame(raf);raf=0}
+    const flick=Math.abs(vx)>.6&&Math.abs(dx)>50&&Math.sign(vx)===Math.sign(dx);
+    if(Math.abs(dx)>100||flick){fling(dx>0,{dx,dy,vx});return}
+    card.style.transition="transform .35s cubic-bezier(.2,1.4,.4,1)";card.style.transform="";
+    yes.style.opacity=no.style.opacity=0;
+    if(back){back.style.transition="transform .3s,opacity .3s";back.style.transform=back.style.opacity=""}
+    if(pending){pending=false;setTimeout(refresh,360)}
+  };
   card.addEventListener("pointerup",end);card.addEventListener("pointercancel",end);
 }
-function fling(like){
-  if(busy||!deck.length)return;busy=true;
-  const cards=$("stage").querySelectorAll(".card:not(.back)");const card=cards[cards.length-1];
-  const s=card.querySelector(like?".stamp.yes":".stamp.no");s.style.opacity=1;
-  card.style.transition="transform .28s ease-in";card.style.transform=`translate(${like?150:-150}vw,40px) rotate(${like?30:-30}deg)`;
-  setTimeout(()=>{busy=false;decide(like);if(pending){pending=false;refresh()}},matchMedia("(prefers-reduced-motion:reduce)").matches?0:260);
+/* The card flies off on its own while the next card is already live, so fast swiping never waits. */
+function fling(like,from){
+  const card=topCard();if(!card||!deck.length)return;
+  const back=backCard();
+  const dx=from?from.dx:0,dy=from?from.dy:0,w=innerWidth;
+  const speed=from?Math.max(1.2,Math.abs(from.vx)):1.6;
+  const dist=w*1.2-Math.abs(dx),ms=RM.matches?0:Math.round(Math.min(380,Math.max(180,dist/speed)));
+  card.classList.add("gone");card.style.pointerEvents="none";
+  card.querySelector(like?".stamp.yes":".stamp.no").style.opacity=1;
+  card.style.transition=`transform ${ms}ms cubic-bezier(.3,.6,.4,1),opacity ${ms}ms`;
+  requestAnimationFrame(()=>{card.style.transform=`translate3d(${(like?1:-1)*w*1.2}px,${dy*.25+40}px,0) rotate(${like?24:-24}deg)`;card.style.opacity=".85"});
+  if(back){back.style.transition=`transform ${Math.max(ms,200)}ms cubic-bezier(.2,.8,.2,1),opacity ${Math.max(ms,200)}ms`}
+  setTimeout(()=>card.remove(),ms+60);
+  decide(like);
+  if(pending){pending=false;refresh()}
 }
 function decide(like){
   const x=deck.shift();if(!x)return;
   const id=me+"_"+x.s;const rec={who:me,name:x.name,g:x.g,like,t:Date.now()};
   swipes.set(id,rec);history.push(x);if(history.length>50)history.shift();
   store.set("swipes",id,rec);
-  if(like&&theirs(x.s)?.like)showMatch(x.name);
+  if(like&&theirs(x.s)?.like)setTimeout(()=>showMatch(x.name),RM.matches?0:220);
   renderStage();renderMatches();setStatus();
 }
 function undo(){

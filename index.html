@@ -48,7 +48,8 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .card.back{z-index:1;transform:translate3d(0,14px,0) scale(.94);box-shadow:none;opacity:.7}
 .card.enter{opacity:0}
 .card.gone{z-index:3}
-.card .nm{font:400 clamp(48px,15vw,84px)/1.02 "Young Serif",Georgia,serif;overflow-wrap:anywhere}
+.card .nm{font:400 clamp(40px,15vw,84px)/1.05 "Young Serif",Georgia,serif;white-space:nowrap;display:inline-block;max-width:100%}
+.card .full{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .card .full{margin-top:14px;font-size:18px;color:var(--mute)}
 .chip{display:inline-block;margin-top:16px;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--soft)}
 .chip.g{background:#ff4f5a26}.chip.b{background:#3b82f626}.chip.n{background:#f5a6232e}
@@ -83,7 +84,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 #matchView h2{font:400 34px/1.05 "Young Serif",Georgia,serif;margin:8px 0 4px}
 .sub{color:var(--mute);margin:0 0 14px}
 .row{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 10px 10px 16px;margin-bottom:8px}
-.row .rn{font:400 24px/1.1 "Young Serif",Georgia,serif;flex:1}
+.row .rn{font:400 24px/1.1 "Young Serif",Georgia,serif;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .chip{margin:0}
 .rm{min-width:44px;height:44px;border-radius:12px;font-size:14px;font-weight:600;color:var(--mute)}
 .rm.sure{color:#fff;background:var(--hot);padding:0 10px}
@@ -108,7 +109,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:2px 0 10px}
   <button id="tabSwipe" aria-current="true">Swipe</button>
   <button id="tabMatch">Matches<span class="badge" id="mBadge" hidden></span></button>
 </nav>
-<footer>Last updated Dec 15, 2026 · v1.1</footer>
+<footer>Last updated Dec 15, 2026 · v1.2</footer>
 </div>
 
 <style>
@@ -167,7 +168,7 @@ input,select{width:100%;font:16px Outfit,sans-serif;padding:12px 14px;border:2px
 <style>
 #matchPop{position:fixed;inset:0;z-index:20;background:var(--hot);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;animation:pop .35s ease-out}
 #matchPop .k{font:700 18px Outfit,sans-serif;letter-spacing:.02em}
-#matchPop .nm{font:400 clamp(56px,18vw,96px)/1 "Young Serif",Georgia,serif;margin:10px 0}
+#matchPop .nm{font:400 clamp(44px,18vw,96px)/1.05 "Young Serif",Georgia,serif;margin:10px 0;white-space:nowrap;max-width:100%}
 #matchPop button{margin-top:28px;min-height:52px;padding:0 28px;border-radius:999px;background:#fff;color:#1d1a14;font-weight:700}
 @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 </style>
@@ -275,6 +276,15 @@ function refresh(rebuild){
   else{const top=deck[0];buildDeck();if(top){const i=deck.findIndex(x=>x.s===top.s);if(i>0){deck.splice(i,1);deck.unshift(top)}}}
   renderStage();renderMatches();setStatus();
 }
+/* Shrink a name until it fits its box on one line */
+function fitName(el,box,max){
+  if(!el||!box)return;el.style.fontSize=max+"px";
+  const cs=getComputedStyle(box),room=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4;
+  const w=el.scrollWidth;if(room>0&&w>room)el.style.fontSize=Math.max(20,Math.floor(max*room/w))+"px";
+}
+const fitCard=c=>fitName(c.querySelector(".nm"),c,Math.min(84,Math.max(40,c.clientWidth*.2)));
+const fitAll=()=>{for(const c of document.querySelectorAll("#stage .card"))fitCard(c);if(!$("matchPop").hidden)fitName($("popName"),$("matchPop"),Math.min(96,innerWidth*.18))};
+addEventListener("resize",fitAll);try{document.fonts.ready.then(fitAll);document.fonts.addEventListener("loadingdone",fitAll)}catch(e){}
 const RM=matchMedia("(prefers-reduced-motion:reduce)");
 function cardSig(x){return [x.name,x.g,settings.last||"",x.custom?label(x.by):""].join("|")}
 function makeCard(x){
@@ -295,7 +305,7 @@ function renderStage(){
   }
   want.forEach((x,i)=>{
     let el=[...st.querySelectorAll(".card:not(.gone)")].find(e=>e.dataset.s===x.s);
-    if(!el){el=makeCard(x);st.appendChild(el);void el.offsetWidth;el.classList.remove("enter")}
+    if(!el){el=makeCard(x);st.appendChild(el);fitCard(el);void el.offsetWidth;el.classList.remove("enter")}
     if(i===0&&el.classList.contains("back")){el.classList.remove("back");el.style.transform=el.style.opacity="";el.style.transition=""}
     if(i===1&&!el.classList.contains("back"))el.classList.add("back");
   });
@@ -367,7 +377,7 @@ function undo(){
   store.del("swipes",me+"_"+x.s);
   deck=deck.filter(d=>d.s!==x.s);deck.unshift(x);renderStage();renderMatches();setStatus();
 }
-function showMatch(n){$("popName").textContent=n;$("popSub").textContent=`You and ${label(other())} both liked it.`;$("matchPop").hidden=false;$("popGo").focus()}
+function showMatch(n){$("popName").textContent=n;$("popSub").textContent=`You and ${label(other())} both liked it.`;$("matchPop").hidden=false;fitName($("popName"),$("matchPop"),Math.min(96,innerWidth*.18));$("popGo").focus()}
 
 /* ---- matches ---- */
 function matches(){

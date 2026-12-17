@@ -87,6 +87,9 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .row{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 10px 10px 16px;margin-bottom:8px}
 .row .rn{font:400 24px/1.1 "Young Serif",Georgia,serif;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .chip{margin:0}
+.row .rc{flex:1;min-width:0}
+.row .rc .rn{display:block;width:100%;text-align:start}
+.row .aunts{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rm{min-width:44px;height:44px;border-radius:12px;font-size:14px;font-weight:600;color:var(--mute)}
 .rm.sure{color:#fff;background:var(--hot);padding:0 10px}
 details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
@@ -112,6 +115,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:2px 0 10px}
 #histView h2{font:400 34px/1.05 "Young Serif",Georgia,serif;margin:8px 0 10px}
 #histView .seg{margin-bottom:10px}
 #hSearch{margin-bottom:10px}
+#hWho button{font-size:14px;padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hCounts{color:var(--mute);margin:0 0 10px;font-size:15px}
 .hrow{display:flex;align-items:center;gap:10px;padding:10px 4px 10px 12px;border-bottom:1px solid var(--soft)}
 .hrow .mk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:15px;font-weight:700}
@@ -124,7 +128,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:2px 0 10px}
 </style>
 <section id="histView" hidden>
   <h2>Who swiped what</h2>
-  <div class="seg" id="hWho"><button data-w="a"></button><button data-w="b"></button></div>
+  <div class="seg" id="hWho"><button data-w="a"></button><button data-w="b"></button><button data-w="c"></button><button data-w="d"></button><button data-w="e"></button></div>
   <div class="seg" id="hKind"><button data-k="like">Liked</button><button data-k="pass">Passed</button><button data-k="all">All</button></div>
   <input id="hSearch" type="search" placeholder="Search names" autocomplete="off">
   <p id="hCounts"></p>
@@ -137,7 +141,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:2px 0 10px}
   <button id="tabMatch">Matches<span class="badge" id="mBadge" hidden></span></button>
   <button id="tabHist">Swipes</button>
 </nav>
-<footer>Last updated Dec 15, 2026 · v1.6</footer>
+<footer>Last updated Dec 17, 2026 · v1.7</footer>
 </div>
 
 <style>
@@ -147,6 +151,7 @@ footer{text-align:center;font-size:13px;color:var(--mute);padding:2px 0 10px}
 label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 input,select{width:100%;font:16px Outfit,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:48px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{flex:1;min-height:46px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -156,12 +161,18 @@ input,select{width:100%;font:16px Outfit,sans-serif;padding:12px 14px;border:2px
 .chk input{width:24px;height:24px;min-height:0}
 .hint{font-size:14px;color:var(--mute);margin:6px 0 0}
 .whoPick{display:grid;gap:12px;margin-top:10px}
-.whoPick button{min-height:72px;border-radius:20px;border:3px solid var(--line);background:var(--card);font:400 30px "Young Serif",Georgia,serif;box-shadow:0 4px 0 var(--line)}
+.whoPick button{min-height:72px;border-radius:20px;border:3px solid var(--line);background:var(--card);font:400 30px "Young Serif",Georgia,serif;box-shadow:0 4px 0 var(--line);display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;overflow:hidden}
+.whoPick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.whoPick.three button{font-size:21px;min-height:60px;padding:0 6px}
+.whoPick .lk{opacity:.55;flex:none}
+.whoLbl{font-weight:700;font-size:15px;color:var(--mute);margin:22px 0 0}
 </style>
 <div class="sheet" id="whoSheet" hidden><div class="panel">
   <h2>Who's swiping?</h2>
-  <p class="hint">Each of you picks your own name on your own phone. Names you both like become matches.</p>
-  <div class="whoPick"><button id="pickA"></button><button id="pickB"></button></div>
+  <p class="hint">Pick your own name on your own phone. Names <span id="whoAB"></span> both like become matches.</p>
+  <div class="whoPick"><button id="pickA" data-p="a"></button><button id="pickB" data-p="b"></button></div>
+  <p class="whoLbl">Emily's sisters</p>
+  <div class="whoPick three"><button data-p="c"></button><button data-p="d"></button><button data-p="e"></button></div>
 </div></div>
 
 <div class="sheet" id="setSheet" hidden><div class="panel">
@@ -169,16 +180,34 @@ input,select{width:100%;font:16px Outfit,sans-serif;padding:12px 14px;border:2px
   <label>Show me</label>
   <div class="seg" id="gSeg"><button data-g="girl">Girl</button><button data-g="boy">Boy</button><button data-g="all">Both</button></div>
   <p class="hint">Gender-neutral names show up in every option.</p>
-  <label class="chk"><input type="checkbox" id="theirsFirst"> Show names my partner liked first</label>
+  <label class="chk"><input type="checkbox" id="theirsFirst"> <span id="tfLbl">Show names my partner liked first</span></label>
   <p class="hint">Gets you to matches faster.</p>
+  <div id="parentSet">
   <label for="last">Last name (for the preview)</label>
   <input id="last" autocomplete="off" placeholder="Optional">
   <div class="two">
-    <div><label for="nA">Player 1</label><input id="nA" autocomplete="off"></div>
-    <div><label for="nB">Player 2</label><input id="nB" autocomplete="off"></div>
+    <div><label for="nA">Parent 1</label><input id="nA" autocomplete="off"></div>
+    <div><label for="nB">Parent 2</label><input id="nB" autocomplete="off"></div>
+  </div>
+  <div class="three">
+    <div><label for="nC">Sister</label><input id="nC" autocomplete="off"></div>
+    <div><label for="nD">Sister</label><input id="nD" autocomplete="off"></div>
+    <div><label for="nE">Sister</label><input id="nE" autocomplete="off"></div>
+  </div>
   </div>
   <button class="go" id="saveSet">Save</button>
+  <button class="ghost" id="cpBtn">Change parents' passcode</button>
   <button class="ghost" id="switchWho">Switch who's swiping</button>
+</div></div>
+
+<div class="sheet" id="codeSheet" hidden><div class="panel" role="dialog" aria-labelledby="cTitle">
+  <h2 id="cTitle">Passcode</h2>
+  <p class="hint" id="cHint"></p>
+  <label for="cInput" id="cLabel">Passcode</label>
+  <input id="cInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40">
+  <p class="hint" id="cMsg" role="status"></p>
+  <button class="go" id="cGo">Unlock</button>
+  <button class="ghost" id="cBack">Pick someone else</button>
 </div></div>
 
 <div class="sheet" id="addSheet" hidden><div class="panel">
@@ -224,7 +253,7 @@ input,select{width:100%;font:16px Outfit,sans-serif;padding:12px 14px;border:2px
 @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 </style>
 <div id="matchPop" hidden role="dialog" aria-live="assertive">
-  <div class="k">It's a match</div>
+  <div class="k" id="popK">It's a match</div>
   <div class="nm" id="popName"></div>
   <div id="popSub"></div>
   <button id="popGo">Keep swiping</button>
@@ -245,6 +274,10 @@ const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const $=id=>document.getElementById(id);
+/* a = Collin, b = Emily (the parents, behind a passcode). c, d, e = Emily's sisters, who swipe their own decks. */
+const PARENTS=["a","b"],SIS=["c","d","e"],ALLP=[...PARENTS,...SIS];
+const isParent=w=>w==="a"||w==="b";
+const DEFAULT_NAMES={a:"Player 1",b:"Player 2",c:"Mo",d:"Allison",e:"Riley"};
 const LS={get(k,d){try{const v=localStorage.getItem("nm_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("nm_"+k,JSON.stringify(v))}catch(e){}}};
 
 const builtIn=[];const seen=new Set();
@@ -255,16 +288,24 @@ const canon=s=>ALIAS[s]||s;
 function putSwipe(w,s,v){const c=canon(s),id=w+"_"+c,cur=swipes.get(id);if(cur&&(cur.t||0)>(v.t||0))return;const b=bySlug.get(c);swipes.set(id,b&&c!==s?{...v,name:b.name,g:b.g}:v)}
 
 let me=LS.get("who",null), gFilter=LS.get("g","all"), theirsFirst=LS.get("tf",false);
-let settings={a:"Collin",b:"Emily",last:""};
+let settings={a:"Collin",b:"Emily",c:"Mo",d:"Allison",e:"Riley",last:""};
+let hasCode=null;
 const swipes=new Map(), custom=new Map();
 let ready=false, deck=[], history=[], busy=false;
-const other=()=>me==="a"?"b":"a";
-const label=w=>settings[w]||(w==="a"?"Player 1":"Player 2");
+const other=()=>me==="a"?"b":me==="b"?"a":null;
+const label=w=>settings[w]||DEFAULT_NAMES[w]||"";
+const AB=()=>`${label("a")} and ${label("b")}`;
 
 /* ---- storage: Netlify function at /api, with this phone as a backup ---- */
 let lastState=null,pushT=null,pushing=false,pushAgain=false,dragging=false,pending=false,lastSig="";
 const cacheKey=w=>"mine_"+w;
-async function api(path,opts){const r=await fetch("/api/"+path,{headers:{"content-type":"application/json"},cache:"no-store",...opts});if(!r.ok)throw new Error(r.status);return r.json()}
+async function api(path,opts){
+  const headers={"content-type":"application/json"},code=LS.get("code","");if(code)headers["x-nm-code"]=code;
+  const r=await fetch("/api/"+path,{cache:"no-store",...opts,headers});
+  if(!r.ok){const e=new Error(r.status);e.status=r.status;try{e.body=await r.json()}catch(_){}throw e}
+  return r.json();
+}
+const authErr=e=>e&&[401,428,429].includes(e.status);
 function myMap(){const o={};for(const [id,v] of swipes)if(v.who===me)o[id.slice(2)]=v;return o}
 function saveMine(){if(me)LS.set(cacheKey(me),myMap())}
 function loadMine(){
@@ -279,21 +320,21 @@ async function push(){
   if(!me)return;if(pushing){pushAgain=true;return}
   pushing=true;const who=me;
   try{await api("swipes/"+who,{method:"PUT",body:JSON.stringify(myMap())});if(store.offline){store.offline=false;setStatus()}}
-  catch(e){store.offline=true;flash("Offline — swipes are saved on this phone and will sync")}
+  catch(e){if(authErr(e))needCode(who,e);else{store.offline=true;flash("Offline — swipes are saved on this phone and will sync")}}
   pushing=false;if(pushAgain){pushAgain=false;push()}
 }
 const store={shared:true,offline:false,
   set(c,id,o){
     if(c==="swipes")schedulePush();
-    else if(c==="custom"){custom.set(id,o);api("custom",{method:"POST",body:JSON.stringify(o)}).catch(()=>flash("Couldn't add that name — try again"))}
-    else if(c==="settings")api("settings",{method:"PUT",body:JSON.stringify(o)}).catch(()=>flash("Couldn't save settings — try again"));
+    else if(c==="custom"){custom.set(id,o);api("custom",{method:"POST",body:JSON.stringify(o)}).catch(e=>authErr(e)?needCode(me,e):flash("Couldn't add that name — try again"))}
+    else if(c==="settings")api("settings",{method:"PUT",body:JSON.stringify(o)}).catch(e=>authErr(e)?needCode(me,e):flash("Couldn't save settings — try again"));
   },
   del(c,id){if(c==="swipes"){swipes.set(id,{who:id.slice(0,1),name:id.slice(2),del:true,t:Date.now()});schedulePush()}}
 };
 function flash(t){$("status").textContent=t;clearTimeout(flash.t);flash.t=setTimeout(setStatus,3500)}
 function setStatus(){
   if(!ready){$("status").textContent="Connecting…";return}
-  $("status").textContent=store.offline?"Offline — swipes will sync when you're back":`Swiping as ${label(me)} · ${label(other())} has swiped ${count(other())}`;
+  $("status").textContent=store.offline?"Offline — swipes will sync when you're back":isParent(me)?`Swiping as ${label(me)} · ${label(other())} has swiped ${count(other())}`:`Swiping as ${label(me)} · ${AB()} have ${matches().length} match${matches().length===1?"":"es"}`;
 }
 const live=v=>v&&!v.del;
 const count=w=>{let n=0;for(const v of swipes.values())if(v.who===w&&live(v))n++;return n};
@@ -303,7 +344,8 @@ async function poll(){
   const sig=JSON.stringify(st);if(sig===lastSig&&ready)return;lastSig=sig;lastState=st;
   const p=other();
   for(const id of [...swipes.keys()])if(!id.startsWith(me+"_"))swipes.delete(id);
-  for(const w of ["a","b"]){if(w===me)continue;for(const [s,v] of Object.entries(st.swipes[w]||{}))putSwipe(w,s,v)}
+  if(typeof st.hasCode==="boolean")hasCode=st.hasCode;
+  for(const w of ALLP){if(w===me)continue;for(const [s,v] of Object.entries(st.swipes[w]||{}))putSwipe(w,s,v)}
   custom.clear();for(const v of st.custom||[]){const s=slug(v.name);if(!ALIAS[s]&&!bySlug.has(s))custom.set(s,v)}
   if(st.settings)settings={...settings,...st.settings};
   if(store.offline){store.offline=false}
@@ -311,16 +353,22 @@ async function poll(){
   renderWho();refresh();
 }
 function connect(){poll();setInterval(()=>{if(document.visibilityState==="visible")poll()},4000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")poll()})}
-function afterReady(){renderWho();if(!me){$("whoSheet").hidden=false}buildDeck();refresh()}
+function afterReady(){renderWho();if(!me){$("whoSheet").hidden=false}else if(isParent(me)&&!LS.get("code",""))openCode(me);buildDeck();refresh()}
 
 /* ---- deck ---- */
 const allNames=()=>{const c=[...custom.values()].map(v=>({name:v.name,g:v.g,s:slug(v.name),custom:true,by:v.by}));const cs=new Set(c.map(x=>x.s));return c.concat(builtIn.filter(x=>!cs.has(x.s)))};
 const fits=x=>gFilter==="all"||x.g==="n"||(gFilter==="girl"?x.g==="g":x.g==="b");
-const mine=s=>{const v=swipes.get(me+"_"+s);return live(v)?v:undefined}, theirs=s=>{const v=swipes.get(other()+"_"+s);return live(v)?v:undefined};
+const sw=(w,s)=>{const v=swipes.get(w+"_"+s);return live(v)?v:undefined};
+const likes=(w,s)=>!!sw(w,s)?.like;
+const pairMatch=s=>likes("a",s)&&likes("b",s);
+const mine=s=>sw(me,s), theirs=s=>other()?sw(other(),s):undefined;
+/* "Liked first" means the partner's likes for a parent, and either parent's likes for a sister */
+const nudge=s=>isParent(me)?likes(other(),s):likes("a",s)||likes("b",s);
+const auntsFor=s=>SIS.filter(w=>likes(w,s)).map(label);
 function buildDeck(){
   if(!me)return;
   const left=allNames().filter(x=>fits(x)&&!mine(x.s));
-  const rank=x=>(x.custom?0:2)+(theirsFirst&&theirs(x.s)?.like?0:1);
+  const rank=x=>(x.custom?0:2)+(theirsFirst&&nudge(x.s)?0:1);
   left.sort((p,q)=>rank(p)-rank(q)||hash(me+p.s)-hash(me+q.s));
   deck=left;
 }
@@ -424,7 +472,7 @@ function decide(like){
   const id=me+"_"+x.s;const rec={who:me,name:x.name,g:x.g,like,t:Date.now()};
   swipes.set(id,rec);history.push(x);if(history.length>50)history.shift();
   store.set("swipes",id,rec);
-  if(like&&theirs(x.s)?.like)setTimeout(()=>showMatch(x.name),RM.matches?0:220);
+  if(like&&pairMatch(x.s))setTimeout(()=>showMatch(x.name),RM.matches?0:220);
   renderStage();renderMatches();setStatus();
 }
 function undo(){
@@ -432,11 +480,12 @@ function undo(){
   store.del("swipes",me+"_"+x.s);
   deck=deck.filter(d=>d.s!==x.s);deck.unshift(x);renderStage();renderMatches();setStatus();
 }
-function showMatch(n){$("popName").textContent=n;$("popSub").textContent=`You and ${label(other())} both liked it.`;$("matchPop").hidden=false;fitName($("popName"),$("matchPop"),Math.min(96,innerWidth*.18));$("popGo").focus()}
+function showMatch(n){$("popName").textContent=n;$("popK").textContent=isParent(me)?"It's a match":"Great minds";$("popSub").textContent=isParent(me)?`You and ${label(other())} both liked it.`:`${AB()} matched on this one too.`;$("matchPop").hidden=false;fitName($("popName"),$("matchPop"),Math.min(96,innerWidth*.18));$("popGo").focus()}
 
 /* ---- matches ---- */
 function matches(){
-  const out=[];for(const [id,v] of swipes){if(v.who!==me||!live(v)||!v.like)continue;const t=theirs(slug(v.name));if(t?.like)out.push({...v,s:slug(v.name),t:Math.max(v.t,t.t)})}
+  /* Matches are always the parents' pair; the sisters see the same list */
+  const out=[];for(const [id,v] of swipes){if(v.who!=="a"||!live(v)||!v.like)continue;const s=id.slice(2),t=sw("b",s);if(t?.like)out.push({...v,s,t:Math.max(v.t,t.t)})}
   return out.sort((a,b)=>b.t-a.t);
 }
 function renderMatches(){
@@ -445,41 +494,97 @@ function renderMatches(){
   const m=matches();
   $("mBadge").hidden=!m.length;$("mBadge").textContent=m.length;
   $("mTitle").textContent=m.length?`${m.length} match${m.length>1?"es":""}`:"No matches yet";
-  $("mSub").textContent=m.length?`Names you and ${label(other())} both swiped right on, newest first.`:`Keep swiping. When you and ${label(other())} both like a name, it lands here.`;
+  $("mSub").textContent=isParent(me)?(m.length?`Names you and ${label(other())} both swiped right on, newest first.`:`Keep swiping. When you and ${label(other())} both like a name, it lands here.`):(m.length?`Names ${AB()} both swiped right on, newest first.`:`When ${AB()} both like a name, it lands here.`);
   const chip={g:"Girl",b:"Boy",n:"Either"};
-  $("mList").innerHTML=m.map(x=>`<div class="row"><button class="rn nkbtn">${esc(x.name)}</button><span class="chip ${x.g}">${chip[x.g]}</span><button class="rm" data-s="${esc(x.s)}" aria-label="Remove ${esc(x.name)}">✕</button></div>`).join("");
-  const liked=[...swipes.values()].filter(v=>v.who===me&&live(v)&&v.like&&!theirs(slug(v.name))?.like).sort((a,b)=>b.t-a.t);
+  $("mList").innerHTML=m.map(x=>{const au=auntsFor(x.s);return `<div class="row"><div class="rc"><button class="rn nkbtn">${esc(x.name)}</button>${au.length?`<div class="aunts">♥ also ${esc(au.join(", "))}</div>`:""}</div><span class="chip ${x.g}">${chip[x.g]}</span>${isParent(me)?`<button class="rm" data-s="${esc(x.s)}" aria-label="Remove ${esc(x.name)}">✕</button>`:""}</div>`}).join("");
+  const liked=[...swipes.entries()].filter(([id,v])=>v.who===me&&live(v)&&v.like&&!pairMatch(id.slice(2))).map(([,v])=>v).sort((a,b)=>b.t-a.t);
   $("likeSum").textContent=`Names you liked that aren't matches yet (${liked.length})`;
   $("likeTags").innerHTML=liked.map(v=>`<button>${esc(v.name)}</button>`).join("");
 }
 $("mList").addEventListener("click",e=>{
-  const b=e.target.closest(".rm");if(!b)return;
+  const b=e.target.closest(".rm");if(!b||!isParent(me))return;
   if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Remove";setTimeout(()=>{if(b.isConnected){b.classList.remove("sure");b.textContent="✕"}},3000);return}
   const s=b.dataset.s,id=me+"_"+s,v=swipes.get(id);if(!v)return;
   const rec={...v,like:false,t:Date.now()};swipes.set(id,rec);store.set("swipes",id,rec);renderMatches();
 });
 
 /* ---- who / settings / add ---- */
+const LOCK=`<svg class="lk" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
 function renderWho(){
-  $("pickA").textContent=label("a");$("pickB").textContent=label("b");
+  for(const b of document.querySelectorAll("#whoSheet [data-p]")){const w=b.dataset.p;b.innerHTML=esc(label(w))+(isParent(w)?LOCK:"")}
+  $("whoAB").textContent=AB();
   $("whoBtn").hidden=!me;$("whoBtn").textContent=me?label(me):"";
+  $("addQuick").style.visibility=me&&!isParent(me)?"hidden":"";
 }
-function pick(w){me=w;LS.set("who",w);history=[];loadMine();$("whoSheet").hidden=true;renderWho();buildDeck();refresh(true)}
-$("pickA").onclick=()=>pick("a");$("pickB").onclick=()=>pick("b");
+function doPick(w){me=w;LS.set("who",w);history=[];hWho=null;loadMine();$("whoSheet").hidden=true;renderWho();buildDeck();refresh(true);if(isParent(w))schedulePush()}
+/* Collin and Emily need the passcode on each phone once; the sisters just tap their name */
+function pick(w){if(isParent(w)&&!LS.get("code",""))openCode(w);else doPick(w)}
+$("whoSheet").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)pick(b.dataset.p)});
+
+/* ---- parents' passcode ---- */
+let codeFor=null,codeMode="enter";
+function openCode(w,msg,mode){
+  codeFor=w;codeMode=mode||(hasCode===false?"set":"enter");
+  const set=codeMode==="set",chg=codeMode==="change";
+  $("cTitle").textContent=chg?"New passcode":set?"Set a passcode":`Hi ${label(w)}`;
+  $("cHint").textContent=chg?`Pick a new passcode. ${label(other()||"b")}'s phone will ask for it next time.`:set?`This keeps your and ${label(w==="a"?"b":"a")}'s swipes yours. The sisters can see everything but can't change it. Share it with ${label(w==="a"?"b":"a")} only.`:`Enter the passcode you and ${label(w==="a"?"b":"a")} share. This phone remembers it.`;
+  $("cLabel").textContent=set||chg?"New passcode (4+ characters)":"Passcode";
+  $("cInput").type=set||chg?"text":"password";$("cInput").value="";
+  $("cMsg").textContent=msg||"";$("cGo").textContent=chg?"Save passcode":set?"Set passcode":"Unlock";
+  $("cBack").textContent=chg?"Cancel":"Pick someone else";
+  $("whoSheet").hidden=true;$("setSheet").hidden=true;$("codeSheet").hidden=false;
+  setTimeout(()=>$("cInput").focus(),50);
+}
+function needCode(w,e){
+  if(!isParent(w))return;
+  if(e?.status===428)hasCode=false;else if(e?.status===401)hasCode=true;
+  const msg=e?.status===429?(e.body?.msg||"Too many wrong tries. Try again later."):e?.status===401&&LS.get("code","")?"The passcode changed. Enter the new one.":"";
+  if(e?.status!==429)LS.set("code","");
+  if($("codeSheet").hidden||codeFor!==w)openCode(w,msg);else if(msg)$("cMsg").textContent=msg;
+}
+async function submitCode(){
+  const v=$("cInput").value.trim();
+  if(v.length<4){$("cMsg").textContent="Use at least 4 characters.";return}
+  $("cGo").disabled=true;$("cMsg").textContent="Checking…";
+  try{
+    if(codeMode==="change"){await api("passcode",{method:"PUT",body:JSON.stringify({code:v})});LS.set("code",v);$("codeSheet").hidden=true;flash("Passcode changed");return}
+    const r=await api("passcode",{method:"POST",body:JSON.stringify({code:v})});
+    LS.set("code",v);hasCode=true;$("codeSheet").hidden=true;
+    if(r.created)flash(`Passcode set. Give it to ${label(codeFor==="a"?"b":"a")}.`);
+    if(me===codeFor)schedulePush();else doPick(codeFor);
+  }catch(e){
+    $("cMsg").textContent=e.status===401?"That's not it. Try again.":e.status===429?(e.body?.msg||"Too many wrong tries."):e.status===409?"A passcode was just set. Enter it here.":e.status===400?(e.body?.error||"Try another passcode."):e.status===428?"No passcode yet.":"Can't reach the server. Check your connection.";
+    if(e.status===409){hasCode=true;codeMode="enter";$("cInput").type="password";$("cGo").textContent="Unlock"}
+    if(e.status===401&&codeMode==="change")needCode(me,e);
+  }finally{$("cGo").disabled=false}
+}
+$("cGo").onclick=submitCode;
+$("cInput").addEventListener("keydown",e=>{if(e.key==="Enter")submitCode()});
+$("cBack").onclick=()=>{$("codeSheet").hidden=true;if(codeMode!=="change")$("whoSheet").hidden=false};
+$("cpBtn").onclick=()=>openCode(me,"","change");
 $("whoBtn").onclick=()=>{$("whoSheet").hidden=false};
 $("switchWho").onclick=()=>{$("setSheet").hidden=true;$("whoSheet").hidden=false};
 function segSet(seg,v,key){for(const b of seg.querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset[key]===v)}
-$("setBtn").onclick=()=>{segSet($("gSeg"),gFilter,"g");$("theirsFirst").checked=theirsFirst;$("last").value=settings.last||"";$("nA").value=settings.a;$("nB").value=settings.b;$("setSheet").hidden=false};
+$("setBtn").onclick=()=>{
+  segSet($("gSeg"),gFilter,"g");$("theirsFirst").checked=theirsFirst;
+  $("tfLbl").textContent=isParent(me)?"Show names my partner liked first":`Show names ${AB()} liked first`;
+  const p=isParent(me);$("parentSet").hidden=$("cpBtn").hidden=!p;
+  $("last").value=settings.last||"";$("nA").value=label("a");$("nB").value=label("b");$("nC").value=label("c");$("nD").value=label("d");$("nE").value=label("e");
+  $("setSheet").hidden=false;
+};
 $("gSeg").onclick=e=>{const b=e.target.closest("button");if(b)segSet($("gSeg"),b.dataset.g,"g")};
 $("saveSet").onclick=()=>{
   gFilter=$("gSeg").querySelector("[aria-pressed=true]")?.dataset.g||"all";LS.set("g",gFilter);
   theirsFirst=$("theirsFirst").checked;LS.set("tf",theirsFirst);
-  const ns={a:$("nA").value.trim().slice(0,20)||"Player 1",b:$("nB").value.trim().slice(0,20)||"Player 2",last:$("last").value.trim().slice(0,30)};
-  if(ns.a!==settings.a||ns.b!==settings.b||ns.last!==settings.last){settings={...settings,...ns};store.set("settings","main",settings)}
+  if(isParent(me)){
+    const ns={last:$("last").value.trim().slice(0,30)};
+    for(const w of ALLP)ns[w]=$("n"+w.toUpperCase()).value.trim().slice(0,20)||DEFAULT_NAMES[w];
+    if(Object.keys(ns).some(k=>ns[k]!==settings[k])){settings={...settings,...ns};store.set("settings","main",settings)}
+  }
   $("setSheet").hidden=true;renderWho();refresh(true);
 };
 let addG="g";
-$("addQuick").onclick=()=>{$("addName").value="";$("addMsg").textContent="";$("addSheet").hidden=false;setTimeout(()=>$("addName").focus(),50)};
+$("addQuick").onclick=()=>{if(!isParent(me))return;$("addName").value="";$("addMsg").textContent="";$("addSheet").hidden=false;setTimeout(()=>$("addName").focus(),50)};
 $("addSeg").onclick=e=>{const b=e.target.closest("button");if(b){addG=b.dataset.g;segSet($("addSeg"),addG,"g")}};
 $("addCancel").onclick=()=>{$("addSheet").hidden=true};
 $("addGo").onclick=()=>{
@@ -489,10 +594,10 @@ $("addGo").onclick=()=>{
   if(!custom.has(s)&&!builtIn.some(x=>x.s===s))store.set("custom",s,{name,g:addG,by:me,t:Date.now()});
   const known=custom.get(s)||builtIn.find(x=>x.s===s);const g=known?known.g:addG;
   const id=me+"_"+s,rec={who:me,name:known?known.name:name,g,like:true,t:Date.now()};swipes.set(id,rec);store.set("swipes",id,rec);
-  if(theirs(s)?.like)showMatch(rec.name);
+  if(pairMatch(s))showMatch(rec.name);
   $("addSheet").hidden=true;refresh(true);
 };
-for(const sh of document.querySelectorAll(".sheet"))sh.addEventListener("click",e=>{if(e.target===sh&&sh.id!=="whoSheet"||(e.target===sh&&me))sh.hidden=true});
+for(const sh of document.querySelectorAll(".sheet"))sh.addEventListener("click",e=>{if(e.target!==sh||sh.id==="codeSheet")return;if(sh.id!=="whoSheet"||me)sh.hidden=true});
 
 /* ---- nicknames ---- */
 function nicksFor(name){return NICKS[canon(slug(name)).replace(/-/g," ")]||NICKS[name.toLowerCase()]||[]}
@@ -500,8 +605,8 @@ function openNicks(name){
   const s=canon(slug(name)),b=bySlug.get(s);if(b)name=b.name;
   $("nkName").textContent=name;
   $("nkFull").textContent=settings.last?`${name} ${settings.last}`:"";
-  const ma=mine(s),th=theirs(s);
-  $("nkWho").textContent=ma?.like&&th?.like?"You both liked it ♥":ma?.like?`You liked it · ${label(other())} ${th?"passed":"hasn't seen it yet"}`:th?.like?`${label(other())} liked it · you ${ma?"passed":"haven't seen it yet"}`:"";
+  /* Everyone's verdict: ♥ liked, ✕ passed, – not seen yet */
+  $("nkWho").textContent=(pairMatch(s)?"Match! ":"")+ALLP.map(w=>{const v=sw(w,s);return `${w===me?"You":label(w)} ${v?(v.like?"♥":"✕"):"–"}`}).join(" · ");
   const list=nicksFor(name);
   $("nkHead").hidden=!list.length;$("nkNone").hidden=!!list.length;
   $("nkNone").textContent=`No common nicknames for ${name}. It's already short and sweet.`;
@@ -528,17 +633,16 @@ let hWho=null,hKind="like",hShown=150;
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return"now";if(m<60)return m+"m";const hr=Math.round(m/60);if(hr<24)return hr+"h";const d=Math.round(hr/24);return d<7?d+"d":new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"})};
 function renderHist(){
   if(!me||$("histView").hidden)return;
-  if(!hWho)hWho=other();
-  for(const b of $("hWho").querySelectorAll("button")){b.textContent=b.dataset.w===me?`Mine (${label(me)})`:label(b.dataset.w);b.setAttribute("aria-pressed",b.dataset.w===hWho)}
+  if(!hWho)hWho=other()||"a";
+  for(const b of $("hWho").querySelectorAll("button")){b.textContent=b.dataset.w===me?"You":label(b.dataset.w);b.setAttribute("aria-pressed",b.dataset.w===hWho)}
   segSet($("hKind"),hKind,"k");
   const q=slug($("hSearch").value||"");
   const all=[...swipes.values()].filter(v=>v.who===hWho&&live(v));
   const likes=all.filter(v=>v.like).length;
   $("hCounts").textContent=`${label(hWho)} has liked ${likes} and passed on ${all.length-likes}.`;
   const rows=all.filter(v=>(hKind==="all"||(hKind==="like")===v.like)&&(!q||slug(v.name).includes(q))).sort((a,b)=>b.t-a.t);
-  const otherW=hWho==="a"?"b":"a";
   $("hList").innerHTML=rows.slice(0,hShown).map(v=>{
-    const s=slug(v.name),o=swipes.get(otherW+"_"+s),both=v.like&&live(o)&&o.like;
+    const s=canon(slug(v.name)),both=v.like&&pairMatch(s);
     const flip=hWho===me?`<button class="flip" data-s="${esc(s)}">${v.like?"Change to no":"Change to yes"}</button>`:"";
     return `<div class="hrow"><span class="mk ${v.like?"y":"x"}" aria-label="${v.like?"Liked":"Passed"}">${v.like?"♥":"✕"}</span><button class="hn nkbtn">${esc(v.name)}</button>${both?'<span class="both">Match</span>':""}<span class="when">${ago(v.t)}</span>${flip}</div>`;
   }).join("")||`<p class="sub">${q?"No names match that search.":hKind==="like"?"No likes yet.":hKind==="pass"?"No passes yet.":"Nothing swiped yet."}</p>`;
@@ -552,7 +656,7 @@ $("hList").addEventListener("click",e=>{
   const b=e.target.closest(".flip");if(!b)return;
   const id=me+"_"+b.dataset.s,v=swipes.get(id);if(!live(v))return;
   const rec={...v,like:!v.like,t:Date.now()};swipes.set(id,rec);store.set("swipes",id,rec);
-  if(rec.like&&theirs(b.dataset.s)?.like)showMatch(rec.name);
+  if(rec.like&&pairMatch(b.dataset.s))showMatch(rec.name);
   refresh();
 });
 $("yes").onclick=()=>fling(true);$("no").onclick=()=>fling(false);$("undo").onclick=undo;
